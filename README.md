@@ -266,7 +266,7 @@ correction and says so in the status bar.
 
 ## Settings
 
-The gear button opens the settings window. Its five tabs are saved together with **Save**;
+The gear button opens the settings window. Its first five tabs are saved together with **Save**;
 **Cancel** or `Esc` discards every change. If a tab contains an invalid value, **Save** brings
 that tab to the front and explains the problem; nothing is written until it is fixed.
 
@@ -332,10 +332,10 @@ Settings of the [dictation](#dictation).
   | Model | Download | Use |
   | --- | --- | --- |
   | Whisper Large v3 Turbo | 1.6 GB | Fast and accurate. Recommended with a graphics card having 4 GB of memory or more. |
-  | Whisper Large v3 Turbo, compact | 0.6 GB | Same model, compressed: recommended otherwise. |
+  | Whisper Large v3 Turbo compact | 0.6 GB | Same model, compressed: recommended otherwise. |
   | Whisper Large v3 | 3.1 GB | The most accurate, about twice as slow as Turbo. |
 
-  The model recommended for the computer is marked in the list, and selected the first time
+  The model suited to the computer is marked "recommended" in the list, and selected the first time
   speech recognition is ticked.
 
   **Download** fetches the model from [Hugging Face](https://huggingface.co/ggerganov/whisper.cpp)
@@ -348,6 +348,10 @@ Settings of the [dictation](#dictation).
   less reliable on short sentences.
 - **Free the graphics card memory**: right after each dictation, after 1, 5 (default), 15 or 60
   minutes without dictation, or never.
+
+### About
+
+The author of the application: AI Text Corrector by diJMedia Jean-Marie Maupin.
 
 ## AI providers and models
 
@@ -522,7 +526,7 @@ AiTextCorrector/
   Services/                  AI providers, clipboard, selection capture, configuration,
                              API key storage, language catalogue, start with Windows
   Services/Voice/            Dictation: microphone, Whisper model download and GPU lifecycle
-  Settings/                  Settings window and its five tabs
+  Settings/                  Settings window and its tabs
   Setup/                     Self-installation, update and uninstallation
   Properties/PublishProfiles/Portable.pubxml   Single-file publish profile
 ```

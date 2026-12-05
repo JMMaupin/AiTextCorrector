@@ -25,6 +25,7 @@
 
                 <ui:TextBlock Text="{loc:Text Voice.ModelLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
                 <ComboBox Name="ModelComboBox" SelectionChanged="ModelComboBox_SelectionChanged"/>
+                <ui:TextBlock Text="{loc:Text Voice.ModelHelp}" Appearance="Secondary" TextWrapping="Wrap" Margin="0,4,0,0"/>
 
                 <DockPanel Margin="0,8,0,0">
                     <ui:Button Name="DownloadButton" DockPanel.Dock="Right" Content="{loc:Text Voice.Download}"

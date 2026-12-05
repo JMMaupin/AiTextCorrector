@@ -44,6 +44,11 @@
                 <settings:VoiceSettingsPanel x:Name="VoicePanel" Margin="8,16,8,8"
                                              BusyChanged="Panel_BusyChanged"/>
             </TabItem>
+            <!-- Auteur : nom propre, non traduit. -->
+            <TabItem x:Name="AboutTab" Header="{loc:Text Settings.AboutTab}">
+                <ui:TextBlock Text="AI Text Corrector by diJMedia Jean-Marie Maupin" Margin="8,16,8,8"
+                              TextWrapping="Wrap"/>
+            </TabItem>
         </TabControl>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="16,12,16,16">
