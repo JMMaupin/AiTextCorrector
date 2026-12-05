@@ -7,7 +7,7 @@ using AiTextCorrector.Services;
 namespace AiTextCorrector.Settings;
 
 /// <summary>
-/// Réglages regroupés en onglets (raccourci, clés API, prompts, langue), enregistrés
+/// Réglages regroupés en onglets (raccourci, clés API, prompts, langue, voix), enregistrés
 /// ensemble par un seul bouton : rien n'est écrit tant qu'un onglet est invalide.
 /// Seule exception, une traduction de l'interface est enregistrée dès qu'elle est
 /// faite : elle a coûté un appel à l'IA, et ne change rien tant qu'elle n'est pas choisie.
@@ -30,15 +30,23 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
         KeysPanel.Load(keyStore);
         PromptPanel.Load(config.Prompts);
         LanguagePanel.Load(config, keyStore, aiService);
+        VoicePanel.Load(config.Voice);
+
+        // Fermeture pendant un téléchargement : il est interrompu, et reprendra plus tard.
+        Closing += (_, _) => VoicePanel.CancelDownload();
     }
+
+    /// <summary>Ouvre la fenêtre sur l'onglet de la dictée (micro cliqué sans modèle).</summary>
+    public void ShowVoiceTab() => Tabs.SelectedItem = VoiceTab;
 
     /// <summary>Faux si la configuration n'a pas pu être écrite sur le disque.</summary>
     public bool ConfigSaved { get; private set; }
 
     // Pas d'enregistrement pendant une traduction : la langue choisie serait celle
-    // d'avant, et la nouvelle n'apparaîtrait qu'à la prochaine ouverture.
-    private void LanguagePanel_BusyChanged(object? sender, EventArgs e) =>
-        SaveButton.IsEnabled = !LanguagePanel.IsBusy;
+    // d'avant, et la nouvelle n'apparaîtrait qu'à la prochaine ouverture. Ni pendant
+    // un téléchargement du modèle, dont le dossier et le modèle sont figés.
+    private void Panel_BusyChanged(object? sender, EventArgs e) =>
+        SaveButton.IsEnabled = !LanguagePanel.IsBusy && !VoicePanel.IsBusy;
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
@@ -65,6 +73,7 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
 
         KeysPanel.Apply();
         PromptPanel.StoreIn(_config.Prompts);
+        VoicePanel.StoreIn(_config.Voice);
         _config.UiLanguage = LanguagePanel.Selected;
         ConfigSaved = _configService.Save(_config);
 

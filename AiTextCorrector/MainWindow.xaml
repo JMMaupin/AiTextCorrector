@@ -68,6 +68,10 @@
                         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                             <ui:Button Name="PasteClipboardButton" Content="{loc:Text Main.PasteFromClipboard}" MinWidth="220" Margin="0,0,8,0" Click="PasteClipboardButton_Click"/>
                             <ui:Button Name="ClearInputButton" Content="{loc:Text Main.Clear}" MinWidth="90" Click="ClearInputButton_Click"/>
+                            <!-- Dictée : un clic pour parler, un second pour insérer le texte au curseur.
+                                 L'icône et la couleur changent pendant l'écoute (MainWindow.Dictation). -->
+                            <ui:Button Name="DictateButton" Icon="{ui:SymbolIcon Mic24}" Appearance="Secondary" Margin="8,0,0,0"
+                                       ToolTip="{loc:Text Main.DictateTooltip}" Click="DictateButton_Click"/>
                             <ui:Button Name="ExplainedCorrectionButton" Content="{loc:Text Main.ExplainedCorrection}" Appearance="Primary" MinWidth="110" Margin="16,0,0,0"
                                        ToolTip="{loc:Text Main.ExplainedCorrectionTooltip}"
                                        Click="ExplainedCorrectionButton_Click"/>

@@ -82,15 +82,26 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         InitializeLanguageSelection();
 
         InputTextBox.TextChanged += InputTextBox_TextChanged;
+        InitializeDictation();
     }
 
     // Tous les providers gérés par l'application, dans l'ordre d'affichage.
     private static readonly string[] AllProviders = { "OpenAI", "Anthropic", "GLM", "Groq" };
 
-    private void SettingsButton_Click(object sender, RoutedEventArgs e)
+    private void SettingsButton_Click(object sender, RoutedEventArgs e) => OpenSettings();
+
+    private void OpenSettings(bool voiceTab = false)
     {
+        CancelDictation();
+
         var dialog = new SettingsWindow(_config, _configService, _keyStore, _aiService, TryApplyHotkey) { Owner = this };
+        if (voiceTab) dialog.ShowVoiceTab();
         if (dialog.ShowDialog() != true) return;
+
+        // Dictée désactivée, autre modèle ou autre dossier : le modèle chargé quitte
+        // la mémoire du GPU.
+        _transcriber.ApplySettings(_config.Voice);
+        UpdateDictateButton();
 
         // Les clés ont pu changer : on rafraîchit la liste des providers. Sans aucune
         // clé, cette méthode affiche sa propre invite, qu'on ne remplace pas.
@@ -267,6 +278,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     {
         if (WindowState == WindowState.Minimized)
         {
+            CancelDictation();
             Hide();
         }
     }
@@ -279,6 +291,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         if (!_isExiting)
         {
             e.Cancel = true;
+            CancelDictation();
             Hide();
             return;
         }
@@ -289,6 +302,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         NativeMethods.RemoveClipboardFormatListener(helper.Handle);
         _notifyIcon.Visible = false;
         _notifyIcon.Dispose();
+        _recorder.Dispose();
+        _transcriber.Dispose();
     }
 
     private void ExitApplication()

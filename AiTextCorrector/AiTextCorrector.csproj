@@ -29,7 +29,7 @@
          - release.cmd : +0.0.1 pour une release de correctifs, +0.1.0 pour une release
            avec des nouveautés, +1.0.0 pour un gros changement (dont l'UI principale).
          Pas de modification à la main, sauf cas particulier. -->
-    <Version>1.6.0</Version>
+    <Version>1.6.4</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -40,8 +40,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
     <PackageReference Include="OpenAI" Version="2.2.0" />
     <PackageReference Include="Anthropic" Version="12.29.0" />
+    <PackageReference Include="Whisper.net" Version="1.9.1" />
     <PackageReference Include="WPF-UI" Version="3.0.5" />
   </ItemGroup>
 

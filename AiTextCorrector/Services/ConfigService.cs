@@ -66,6 +66,11 @@ public class ConfigService
         }
 
         UpgradeLegacyDefaultPrompts(config.Prompts ??= new PromptSet());
+        config.Voice ??= new VoiceConfig();
+        if (string.IsNullOrWhiteSpace(config.Voice.ModelFolder))
+        {
+            config.Voice.ModelFolder = VoiceConfig.DefaultModelFolder;
+        }
 
         if (string.IsNullOrWhiteSpace(config.UiLanguage))
         {

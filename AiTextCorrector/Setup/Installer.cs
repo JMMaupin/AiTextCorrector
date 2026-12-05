@@ -138,6 +138,14 @@ internal static class Installer
             {
                 Directory.Delete(ConfigService.ConfigDirectory, recursive: true);
             }
+
+            // Modèles vocaux du dossier par défaut seulement : un dossier choisi par
+            // l'utilisateur (G:\AI Models…) peut contenir bien d'autres choses.
+            var localData = Path.GetDirectoryName(Models.VoiceConfig.DefaultModelFolder);
+            if (localData is not null && Directory.Exists(localData))
+            {
+                Directory.Delete(localData, recursive: true);
+            }
         }
     }
 

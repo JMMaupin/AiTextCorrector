@@ -38,7 +38,11 @@
             </TabItem>
             <TabItem x:Name="LanguageTab" Header="{loc:Text Settings.LanguageTab}">
                 <settings:LanguageSettingsPanel x:Name="LanguagePanel" Margin="8,16,8,8"
-                                                BusyChanged="LanguagePanel_BusyChanged"/>
+                                                BusyChanged="Panel_BusyChanged"/>
+            </TabItem>
+            <TabItem x:Name="VoiceTab" Header="{loc:Text Settings.VoiceTab}">
+                <settings:VoiceSettingsPanel x:Name="VoicePanel" Margin="8,16,8,8"
+                                             BusyChanged="Panel_BusyChanged"/>
             </TabItem>
         </TabControl>
 

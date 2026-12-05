@@ -1,0 +1,49 @@
+<UserControl x:Class="AiTextCorrector.Settings.VoiceSettingsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:AiTextCorrector.Localization">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,8,0">
+            <ui:TextBlock Text="{loc:Text Voice.Intro}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+            <!-- Désactivée par défaut ; la cocher la première fois télécharge le modèle. -->
+            <CheckBox Name="EnableCheckBox" Content="{loc:Text Voice.Enable}" FontWeight="SemiBold"
+                      Margin="0,0,0,4" Click="EnableCheckBox_Click"/>
+            <!-- Carte graphique détectée et moteur choisi pour ce PC (HardwareProfile). -->
+            <ui:TextBlock Name="HardwareText" Appearance="Secondary" TextWrapping="Wrap" Margin="28,0,0,16"/>
+
+            <!-- Réglages grisés tant que la reconnaissance vocale est désactivée. -->
+            <StackPanel Name="OptionsPanel">
+                <ui:TextBlock Text="{loc:Text Voice.FolderLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <DockPanel>
+                    <ui:Button Name="BrowseButton" DockPanel.Dock="Right" Content="{loc:Text Voice.Browse}"
+                               Icon="{ui:SymbolIcon Folder24}" Margin="8,0,0,0" Click="BrowseButton_Click"/>
+                    <ui:TextBox Name="FolderBox" IsReadOnly="True" PlaceholderText="{loc:Text Voice.FolderPlaceholder}"/>
+                </DockPanel>
+                <ui:TextBlock Text="{loc:Text Voice.FolderHelp}" Appearance="Secondary" TextWrapping="Wrap" Margin="0,4,0,16"/>
+
+                <ui:TextBlock Text="{loc:Text Voice.ModelLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <ComboBox Name="ModelComboBox" SelectionChanged="ModelComboBox_SelectionChanged"/>
+
+                <DockPanel Margin="0,8,0,0">
+                    <ui:Button Name="DownloadButton" DockPanel.Dock="Right" Content="{loc:Text Voice.Download}"
+                               Icon="{ui:SymbolIcon ArrowDownload24}" Appearance="Primary" Margin="8,0,0,0"
+                               VerticalAlignment="Center" Click="DownloadButton_Click"/>
+                    <ui:Button Name="CancelDownloadButton" DockPanel.Dock="Right" Content="{loc:Text Settings.Cancel}"
+                               Margin="8,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"
+                               Click="CancelDownloadButton_Click"/>
+                    <ui:TextBlock Name="ModelStatusText" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ProgressBar Name="DownloadProgress" Height="4" Margin="0,8,0,0" Minimum="0" Maximum="1" Visibility="Collapsed"/>
+
+                <ui:TextBlock Text="{loc:Text Voice.LanguageLabel}" FontWeight="SemiBold" Margin="0,20,0,4"/>
+                <ComboBox Name="LanguageComboBox"/>
+
+                <ui:TextBlock Text="{loc:Text Voice.UnloadLabel}" FontWeight="SemiBold" Margin="0,20,0,4"/>
+                <ComboBox Name="UnloadComboBox"/>
+                <ui:TextBlock Text="{loc:Text Voice.UnloadHelp}" Appearance="Secondary" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

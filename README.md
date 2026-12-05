@@ -56,6 +56,10 @@ select text  ->  press the shortcut  ->  click a correction mode  ->  paste back
   application, automatically or with one click.
 - **Plain text output**: no formatting is ever pasted. An optional ASCII mode strips accents and
   non-ASCII characters.
+- **Dictation**: a microphone button in the source box turns your speech into text with
+  [Whisper](https://github.com/openai/whisper), running **on your computer** (graphics card if
+  available): nothing you say is sent over the internet. Off by default; turn it on in the
+  settings.
 - **Learn from your mistakes**: the *Correction* button runs a strict correction that shows each
   error in red in your text, followed by its correction in green, and explains the rule on hover.
 - **Interface in your language**: English and French are built in. Any other language is
@@ -109,7 +113,9 @@ You can also run:
 "%LOCALAPPDATA%\Programs\AiTextCorrector\AiTextCorrector.exe" --uninstall
 ```
 
-The app asks for confirmation, then whether to **also delete your settings and API keys**. The
+The app asks for confirmation, then whether to **also delete your settings, API keys and the
+voice models of the default folder** (`%LOCALAPPDATA%\AiTextCorrector`; a models folder you chose
+yourself is never touched). The
 default answer is **No**: choose it if you may reinstall later, since deleting the API keys
 cannot be undone. It then closes any running instance and removes its files, the Start menu
 shortcut, the startup entry and the *Installed apps* entry.
@@ -152,6 +158,7 @@ the settings. Here is what each control does:
 | Gear button | Open the [settings](#settings). |
 | **Paste from clipboard** | Load the clipboard into the source box. |
 | **Clear** | Clear the box above which it sits. |
+| Microphone button | [Dictate](#dictation) into the source box, at the cursor. |
 | **Correction** | Strict correction that also shows each error in red and its correction in green in the source box, explained on hover (see [Explain](#explain-learn-from-your-mistakes)). |
 | **Copy result** | Copy the result to the clipboard. |
 | **Paste back into the app** | Paste the result into the application you came from. |
@@ -165,6 +172,42 @@ The three check boxes apply to the current session and are reset to their defaul
 
 All correction prompts ask the AI to keep the text in its original language, so a French text
 stays French. Every prompt can be changed in [Settings > Prompts](#prompts).
+
+### Dictation
+
+Click the microphone button, speak, then click it again: the text is inserted at the cursor of the
+source box, replacing the selection if there is one. The status bar shows the elapsed time while
+you speak, then how long the transcription took and whether it ran on the GPU or the CPU. Hiding
+the window or opening the settings while listening cancels the dictation. A recording stops by
+itself after 10 minutes.
+
+Speech recognition uses [Whisper](https://github.com/openai/whisper), an open-source model by
+OpenAI, run locally by [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Dictation is
+**off by default**: tick **Speech recognition** in [Settings > Voice](#voice) to show the
+microphone button. The first time, ticking it downloads the model (1.7 GB) right away.
+
+**Graphics card memory.** The application stays in the notification area all day, so the model
+is not kept in memory permanently:
+
+1. It is loaded when you click the microphone, **while you speak**: the time you spend talking
+   hides the loading time (under a second on a recent graphics card).
+2. It stays loaded for the next dictations, which are then almost instant.
+3. It is freed after the delay chosen in [Settings > Voice](#voice) without dictation (5 minutes
+   by default). The status bar says when it happens.
+
+The speech engine is chosen for each computer, from what its hardware and drivers allow; the
+[Voice](#voice) tab shows the graphics card found and the engine used:
+
+| Computer | Engine | Dictation (Turbo, a few sentences) |
+| --- | --- | --- |
+| NVIDIA card with the [CUDA Toolkit](https://developer.nvidia.com/cuda-downloads) 12 or 13 installed | NVIDIA CUDA | about 0.2 s |
+| Any graphics card whose driver provides Vulkan (NVIDIA, AMD, Intel, integrated chips included) | Vulkan | about 0.3 s on a recent card, a few seconds on an integrated chip |
+| No usable graphics card | CPU (or CPU without AVX on processors from before 2013) | 10 to 20 s |
+
+Only the engines the computer can run are downloaded, the fastest first, with the next ones kept
+as fallbacks: if CUDA fails to start (driver updated, toolkit removed), Vulkan takes over, then the
+processor. If CUDA is installed later, the Voice tab offers to download its engine; it is used
+after restarting the application.
 
 ### Explain: learn from your mistakes
 
@@ -223,7 +266,7 @@ correction and says so in the status bar.
 
 ## Settings
 
-The gear button opens the settings window. Its four tabs are saved together with **Save**;
+The gear button opens the settings window. Its five tabs are saved together with **Save**;
 **Cancel** or `Esc` discards every change. If a tab contains an invalid value, **Save** brings
 that tab to the front and explains the problem; nothing is written until it is fixed.
 
@@ -270,6 +313,41 @@ lost a `{0}` placeholder, stays in English. After an update that adds or changes
 shows how many are missing and a **Translate missing phrases** button, which translates only
 those. You can fix a phrase by editing the file while the application is closed; deleting the
 file removes the language from the list.
+
+### Voice
+
+Settings of the [dictation](#dictation).
+
+- **Speech recognition**: off by default. When ticked, the microphone button appears in the source
+  box. If the selected model is not on the computer yet, ticking the box downloads it
+  immediately, with its progress shown in the tab; **Save** waits for the end of the download,
+  and **Cancel** pauses it. Unticking it hides the button and frees the model from memory.
+- **Models folder**: where the models are stored, by default
+  `%LOCALAPPDATA%\AiTextCorrector\Models`, the standard Windows location for an application's
+  large local data. Change it if that drive lacks space. Each model gets a subfolder named after
+  it, which also holds its speech engine, for example `G:\AI Models\Whisper Large v3 Turbo`.
+  Deleting that subfolder removes the model entirely.
+- **Model**:
+
+  | Model | Download | Use |
+  | --- | --- | --- |
+  | Whisper Large v3 Turbo | 1.6 GB | Fast and accurate. Recommended with a graphics card having 4 GB of memory or more. |
+  | Whisper Large v3 Turbo, compact | 0.6 GB | Same model, compressed: recommended otherwise. |
+  | Whisper Large v3 | 3.1 GB | The most accurate, about twice as slow as Turbo. |
+
+  The model recommended for the computer is marked in the list, and selected the first time
+  speech recognition is ticked.
+
+  **Download** fetches the model from [Hugging Face](https://huggingface.co/ggerganov/whisper.cpp)
+  and the speech engines this computer can run (the
+  [Whisper.net](https://github.com/sandrohanea/whisper.net) runtimes: CUDA 13 143 MB or CUDA 12
+  250 MB, Vulkan 37 MB, CPU 18 MB) from [NuGet](https://www.nuget.org/). Every file is checked against its published checksum before
+  it is used. A download can be cancelled and resumes where it stopped; it starts immediately,
+  without waiting for **Save**.
+- **Spoken language**: French by default. **Detect automatically** suits a mix of languages, but is
+  less reliable on short sentences.
+- **Free the graphics card memory**: right after each dictation, after 1, 5 (default), 15 or 60
+  minutes without dictation, or never.
 
 ## AI providers and models
 
@@ -323,6 +401,7 @@ application is closed** (use *Quit* in the tray menu).
 | `UiLanguage` | [Interface language](#language), by its English name: `English`, `French`, or a language translated on this computer. |
 | `Hotkey` | Global shortcut. `Key` is a [WPF `Key` name](https://learn.microsoft.com/dotnet/api/system.windows.input.key) such as `Space`, `K` or `F2`. |
 | `Prompts` | Instruction of each button, also editable in **Settings > Prompts**. |
+| `Voice` | [Dictation](#voice): `Enabled` (`false` by default), `ModelFolder`, `Model` (`large-v3-turbo`, `large-v3-turbo-q5_0` or `large-v3`), `Language` (ISO code such as `fr`, or `auto`) and `UnloadAfterMinutes` (`0` right after each dictation, `-1` never). |
 
 API keys are not stored in this file (see below).
 
@@ -332,6 +411,9 @@ API keys are not stored in this file (see below).
   are sent to the API of the selected provider, and nothing else. The application has no
   telemetry, no account and no other network access. Translating the interface into a new
   language sends only the English phrases of the interface, never your text.
+- **Voice**: dictation runs entirely on your computer. The recording stays in memory and is
+  discarded after the transcription; nothing is written to disk or sent over the network. The
+  only network access is the one-time download of the model and engine.
 - **API keys** are stored in the Windows registry of your account, under
   `HKEY_CURRENT_USER\Software\AiTextCorrector` (values `OpenAiApiKey`, `AnthropicApiKey`,
   `GlmApiKey`, `GroqApiKey`). They are **encrypted with Windows DPAPI**, tied to your Windows
@@ -342,7 +424,9 @@ API keys are not stored in this file (see below).
   takes precedence over the registry.
 - **Settings** are in `%APPDATA%\AiTextCorrector\appsettings.json`, and interface translations in
   `%APPDATA%\AiTextCorrector\Languages`.
-- **Installed files** are in `%LOCALAPPDATA%\Programs\AiTextCorrector`.
+- **Installed files** are in `%LOCALAPPDATA%\Programs\AiTextCorrector`. The voice models and
+  their engine are in `%LOCALAPPDATA%\AiTextCorrector\Models`, or in the folder chosen in
+  **Settings > Voice**.
 
 ## Troubleshooting
 
@@ -428,6 +512,7 @@ docs/images/                 Screenshots used in this README
 AiTextCorrector/
   App.xaml(.cs)              Startup, single instance, install and update check
   MainWindow.xaml(.cs)       Main window, global shortcut, clipboard, actions
+  MainWindow.Dictation.cs    Microphone button: recording, transcription, insertion
   AppInfo.cs                 Product name and version, read from the project file
   Controls/                  Language search box, character-level undo, annotated text
   Interop/                   Win32 calls: shortcut, keyboard input, Start menu shortcut
@@ -436,7 +521,8 @@ AiTextCorrector/
   Models/AppConfig.cs        Configuration model and default prompts
   Services/                  AI providers, clipboard, selection capture, configuration,
                              API key storage, language catalogue, start with Windows
-  Settings/                  Settings window and its four tabs
+  Services/Voice/            Dictation: microphone, Whisper model download and GPU lifecycle
+  Settings/                  Settings window and its five tabs
   Setup/                     Self-installation, update and uninstallation
   Properties/PublishProfiles/Portable.pubxml   Single-file publish profile
 ```

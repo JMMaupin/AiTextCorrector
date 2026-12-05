@@ -21,6 +21,36 @@ public class AppConfig
 
     public HotkeyConfig Hotkey { get; set; } = new();
     public PromptSet Prompts { get; set; } = new();
+    public VoiceConfig Voice { get; set; } = new();
+}
+
+/// <summary>Dictée vocale locale (Whisper), voir Services/Voice.</summary>
+public class VoiceConfig
+{
+    /// <summary>
+    /// Emplacement standard de Windows pour les données volumineuses d'une application,
+    /// propres au poste (non itinérantes) : %LOCALAPPDATA%\AiTextCorrector\Models.
+    /// </summary>
+    public static string DefaultModelFolder => System.IO.Path.Combine(
+        System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData),
+        "AiTextCorrector", "Models");
+
+    // Désactivée par défaut : le modèle pèse plus de 1,5 Go. La cocher la première
+    // fois lance son téléchargement (Settings > Voice).
+    public bool Enabled { get; set; }
+
+    // Dossier des modèles ; chacun y a son sous-dossier (VoiceEngineStore).
+    public string ModelFolder { get; set; } = DefaultModelFolder;
+
+    // Identifiant d'un modèle de WhisperModelCatalog.
+    public string Model { get; set; } = "large-v3-turbo";
+
+    // Code ISO 639-1 de la langue parlée, ou "auto" pour la détection automatique.
+    public string Language { get; set; } = "fr";
+
+    // Minutes d'inactivité avant de libérer la mémoire du GPU. 0 : juste après
+    // chaque dictée ; négatif : jamais (le modèle reste chargé).
+    public int UnloadAfterMinutes { get; set; } = 5;
 }
 
 public class HotkeyConfig
