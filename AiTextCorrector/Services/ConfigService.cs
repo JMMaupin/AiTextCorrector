@@ -71,6 +71,7 @@ public class ConfigService
         {
             config.Voice.ModelFolder = VoiceConfig.DefaultModelFolder;
         }
+        UpgradeRemovedWords(config.Voice);
 
         if (string.IsNullOrWhiteSpace(config.UiLanguage))
         {
@@ -118,6 +119,30 @@ public class ConfigService
 
         prompts.Translation = Upgrade(prompts.Translation, defaults.Translation,
             "Traduis ce texte vers la langue suivante : {language}. Conserve le sens, le ton, la mise en forme (listes, retours ligne) et les noms propres. Retourne uniquement la traduction, sans commentaire ni guillemets, Aucun '—'.");
+    }
+
+    /// <summary>
+    /// Listes de mots retirés de la dictée : clés insensibles à la casse, langue
+    /// absente complétée par ses mots par défaut (une liste vide, elle, est un choix
+    /// et reste vide), et ancienne liste unique de la 1.6.9 reportée sur le français.
+    /// </summary>
+    private static void UpgradeRemovedWords(VoiceConfig voice)
+    {
+        var lists = new Dictionary<string, List<string>>(
+            voice.RemovedWordsByLanguage ?? new Dictionary<string, List<string>>(), StringComparer.OrdinalIgnoreCase);
+
+        if (voice.RemovedWords is { } legacy)
+        {
+            lists["fr"] = legacy;
+            voice.RemovedWords = null;
+        }
+
+        foreach (var (language, words) in VoiceConfig.DefaultRemovedWords())
+        {
+            if (!lists.TryGetValue(language, out var current) || current is null) lists[language] = words;
+        }
+
+        voice.RemovedWordsByLanguage = lists;
     }
 
     // Prompt absent ou égal à un ancien défaut (espaces de bord ignorés) : nouveau défaut.

@@ -100,15 +100,23 @@ public sealed class SpeechTranscriber : IDisposable
 
             await using var processor = builder.Build();
             var text = new StringBuilder();
+            var language = config.Language;
             await foreach (var segment in processor.ProcessAsync(samples, ct))
             {
                 if (!IsKnownHallucination(segment.Text))
                 {
                     text.Append(segment.Text);
                 }
+
+                // En détection automatique, la langue reconnue choisit la liste de mots à retirer.
+                if (string.Equals(language, "auto", StringComparison.OrdinalIgnoreCase) &&
+                    !string.IsNullOrEmpty(segment.Language))
+                {
+                    language = segment.Language;
+                }
             }
 
-            return Regex.Replace(text.ToString(), @"\s+", " ").Trim();
+            return RemoveWords(Regex.Replace(text.ToString(), @"\s+", " ").Trim(), config.RemovedWordsFor(language));
         }
         finally
         {
@@ -268,6 +276,65 @@ public sealed class SpeechTranscriber : IDisposable
 
     private static bool IsKnownHallucination(string text) =>
         Hallucinations.Any(h => text.Contains(h, StringComparison.OrdinalIgnoreCase));
+
+    // Marque la place d'un mot retiré qui ouvrait une phrase (« Euh, je… ») : le mot
+    // suivant prend la majuscule.
+    private const char CapitalizeMark = '\u0001';
+
+    // Expression de la dernière liste de mots, reconstruite seulement si elle change.
+    private static (string Key, Regex? Pattern) _removedWordsCache = (string.Empty, null);
+
+    /// <summary>
+    /// Expression qui reconnaît les mots de la liste (VoiceConfig.RemovedWords) : mots
+    /// entiers, casse ignorée, chaque lettre pouvant être répétée (« euh » couvre
+    /// « euuuh », « hm » couvre « hmmm »), avec la virgule ou les points de suspension
+    /// qui les suivent. Un mot pris dans un autre (« eu » dans « heure ») reste intact.
+    /// </summary>
+    private static Regex? RemovedWordsPattern(IReadOnlyList<string> words)
+    {
+        var key = string.Join("\n", words);
+        var cache = _removedWordsCache;
+        if (cache.Key == key && cache.Pattern is not null) return cache.Pattern;
+
+        var alternatives = words
+            .Select(w => Regex.Replace(w.Trim(), @"\s+", " "))
+            .Where(w => w.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderByDescending(w => w.Length) // « du coup » avant « du »
+            .Select(w => string.Concat(w.Select(c => c == ' ' ? @"\s+" : Regex.Escape(c.ToString()) + "+")))
+            .ToList();
+        if (alternatives.Count == 0) return null;
+
+        var pattern = new Regex(
+            $@"(?<!\w)(?<word>{string.Join("|", alternatives)})(?!\w)(?:\s*(?:,|\.\.\.|…))?",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        _removedWordsCache = (key, pattern);
+        return pattern;
+    }
+
+    /// <summary>Retire d'une dictée les mots de la liste (euh, heu, hum, hm par défaut).</summary>
+    public static string RemoveWords(string text, IReadOnlyList<string> words)
+    {
+        if (RemovedWordsPattern(words) is not { } pattern) return text;
+
+        var cleaned = pattern.Replace(text, m =>
+            char.IsUpper(m.Groups["word"].Value[0]) ? CapitalizeMark.ToString() : string.Empty);
+        if (cleaned.Length == text.Length) return text;
+
+        cleaned = Regex.Replace(cleaned, $@"{CapitalizeMark}[\s{CapitalizeMark}]*(\p{{L}})",
+            m => m.Groups[1].Value.ToUpperInvariant());
+        cleaned = cleaned.Replace(CapitalizeMark.ToString(), string.Empty);
+        cleaned = Regex.Replace(cleaned, @",\s*(?=[,.…])", string.Empty); // « bien, euh. » → « bien. »
+        cleaned = Regex.Replace(cleaned, @",(?=\s*[!?])", string.Empty);  // « viens, hein ? » → « viens ? »
+        cleaned = Regex.Replace(cleaned, @"\s+(?=[,.])", string.Empty);
+        cleaned = Regex.Replace(cleaned, @"\s{2,}", " ");
+        // Ponctuation orpheline en tête de phrase : « Hein ? Tu as raison » → « Tu as raison ».
+        cleaned = Regex.Replace(cleaned, @"([.!?…])(?:\s*[,.!?…]+)+(?=\s|$)", "$1");
+        cleaned = Regex.Replace(cleaned, @"^[\s,.…?!]+", string.Empty).Trim();
+
+        // Que des hésitations : rien n'a été dit.
+        return cleaned.Any(char.IsLetterOrDigit) ? cleaned : string.Empty;
+    }
 
     public void Dispose()
     {

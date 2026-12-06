@@ -159,6 +159,7 @@ the settings. Here is what each control does:
 | **Paste from clipboard** | Load the clipboard into the source box. |
 | **Clear** | Clear the box above which it sits. |
 | Microphone button | [Dictate](#dictation) into the source box, at the cursor. |
+| Send button | Paste the source text back into the original application as it is, without correction: the quickest way to type a dictation there. |
 | **Correction** | Strict correction that also shows each error in red and its correction in green in the source box, explained on hover (see [Explain](#explain-learn-from-your-mistakes)). |
 | **Copy result** | Copy the result to the clipboard. |
 | **Paste back into the app** | Paste the result into the application you came from. |
@@ -180,6 +181,15 @@ source box, replacing the selection if there is one. The status bar shows the el
 you speak, then how long the transcription took and whether it ran on the GPU or the CPU. Hiding
 the window or opening the settings while listening cancels the dictation. A recording stops by
 itself after 10 minutes.
+
+The words listed in [Settings > Voice](#voice) for the spoken language are removed from every
+dictation, lengthened or not: by default "euh", "heu", "hum", "hm" and "hein" in French, "uh",
+"um", "uhm", "erm" and "hm" in English. Other spoken fillers ("bon", "alors", "bref", "voilà") are real words that only the
+meaning of the sentence can sort out: **Correction + rewrite** or **Professional** removes them.
+
+To type a dictation into another application: put the cursor where the text goes, press the
+shortcut, dictate, then click the send button next to the microphone. The text is pasted there
+as it is, without going through a correction.
 
 Speech recognition uses [Whisper](https://github.com/openai/whisper), an open-source model by
 OpenAI, run locally by [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Dictation is
@@ -344,6 +354,27 @@ Settings of the [dictation](#dictation).
   250 MB, Vulkan 37 MB, CPU 18 MB) from [NuGet](https://www.nuget.org/). Every file is checked against its published checksum before
   it is used. A download can be cancelled and resumes where it stopped; it starts immediately,
   without waiting for **Save**.
+- **Words removed from dictation**: comma-separated words or expressions removed from every
+  dictation on this computer, without AI. There is one list per spoken language, since a filler
+  in one language can be a real word in another ("um" means "a" in Portuguese): the selector on
+  the right follows the spoken language, and can show another language's list to edit it. With
+  automatic detection, the list of the detected language applies. By default:
+
+  | Language | Words |
+  | --- | --- |
+  | French | euh, heu, hum, hm, hein |
+  | English | uh, um, uhm, erm, hm |
+  | German | äh, ähm, öhm, hm |
+  | Spanish | eh, ehm, em, hm |
+  | Italian | ehm, uhm, hm |
+  | Portuguese | ãh, ahn, hum, hm |
+  | Dutch | eh, ehm, uh, uhm, hm |
+
+  A word is removed
+  only when whole ("eu" stays in "heure"), with its lengthened forms ("euh" also covers "euuuh",
+  "hm" covers "hmmm") and the comma that follows; a word opening a sentence passes its capital to
+  the next one. Avoid words that also have a meaning in writing, such as "bon" or "alors": they
+  would be removed everywhere.
 - **Spoken language**: French by default. **Detect automatically** suits a mix of languages, but is
   less reliable on short sentences.
 - **Free the graphics card memory**: right after each dictation, after 1, 5 (default), 15 or 60
@@ -405,7 +436,7 @@ application is closed** (use *Quit* in the tray menu).
 | `UiLanguage` | [Interface language](#language), by its English name: `English`, `French`, or a language translated on this computer. |
 | `Hotkey` | Global shortcut. `Key` is a [WPF `Key` name](https://learn.microsoft.com/dotnet/api/system.windows.input.key) such as `Space`, `K` or `F2`. |
 | `Prompts` | Instruction of each button, also editable in **Settings > Prompts**. |
-| `Voice` | [Dictation](#voice): `Enabled` (`false` by default), `ModelFolder`, `Model` (`large-v3-turbo`, `large-v3-turbo-q5_0` or `large-v3`), `Language` (ISO code such as `fr`, or `auto`) and `UnloadAfterMinutes` (`0` right after each dictation, `-1` never). |
+| `Voice` | [Dictation](#voice): `Enabled` (`false` by default), `ModelFolder`, `Model` (`large-v3-turbo`, `large-v3-turbo-q5_0` or `large-v3`), `Language` (ISO code such as `fr`, or `auto`), `RemovedWordsByLanguage` (words removed from dictation, one list per language code) and `UnloadAfterMinutes` (`0` right after each dictation, `-1` never). |
 
 API keys are not stored in this file (see below).
 

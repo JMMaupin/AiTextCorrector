@@ -43,6 +43,7 @@ internal static class EnglishStrings
         { "Main.CorrectedText", "Corrected text" },
         { "Main.CopyResult", "Copy result" },
         { "Main.PasteBack", "Paste back into the app" },
+        { "Main.PasteSourceBackTooltip", "Paste the source text back into the app, without correction (for a dictation, for example)" },
         { "Main.OutputPlaceholder", "The corrected text will appear here" },
         { "Main.StrictCorrection", "Strict correction" },
         { "Main.CorrectionAndRewrite", "Correction + rewording" },
@@ -89,6 +90,7 @@ internal static class EnglishStrings
         { "Status.NoResultToCopy", "No result to copy." },
         { "Status.PasteBackFailed", "Could not paste the text back: {0}" },
         { "Status.NoResultToPasteBack", "No result to paste back." },
+        { "Status.NoSourceToPasteBack", "No source text to paste back." },
         { "Status.PastedBack", "Text pasted back into the original application." },
         { "Status.OriginalWindowNotFound", "Original window not found, but the text is in the clipboard." },
         { "Status.SourceCleared", "Source text cleared." },
@@ -210,6 +212,8 @@ internal static class EnglishStrings
         { "Voice.UnloadAfterMinutes", "After {0} minutes without dictation" },
         { "Voice.UnloadAfterHour", "After 1 hour without dictation" },
         { "Voice.UnloadNever", "Never: keep the model loaded" },
+        { "Voice.RemovedWordsLabel", "Words removed from dictation" },
+        { "Voice.RemovedWordsHelp", "One list per spoken language, chosen on the right; with automatic detection, the list of the detected language applies. Separated by commas. Removed on this computer, without AI, wherever they appear as whole words, with their lengthened forms (\"euh\" also covers \"euuuh\", \"hm\" covers \"hmmm\") and the comma that follows. Avoid words that also have a meaning in writing, such as \"bon\" or \"alors\": they would be removed everywhere." },
         { "Voice.UnloadHelp", "The model is loaded into the graphics card memory (about 2 GB for Turbo) when you click the microphone, while you speak. It stays there for the next dictations, then is freed after this delay." },
 
         // Installation et désinstallation.

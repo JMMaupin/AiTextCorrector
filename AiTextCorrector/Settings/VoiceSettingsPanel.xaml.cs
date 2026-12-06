@@ -38,6 +38,11 @@ public partial class VoiceSettingsPanel : UserControl
     // Détecté une fois par lancement : carte graphique, CUDA, Vulkan, processeur.
     private readonly HardwareProfile _profile = HardwareProfile.Current;
 
+    // Listes de mots retirés en cours d'édition, une par langue (texte du champ), et
+    // langue de celle affichée dans RemovedWordsBox.
+    private readonly Dictionary<string, string> _wordsText = new(StringComparer.OrdinalIgnoreCase);
+    private string? _wordsLanguage;
+
     public VoiceSettingsPanel()
     {
         InitializeComponent();
@@ -63,6 +68,21 @@ public partial class VoiceSettingsPanel : UserControl
         }
         ModelComboBox.SelectedIndex = WhisperModelCatalog.All.ToList().IndexOf(WhisperModelCatalog.Find(config.Model));
 
+        // Listes de mots avant la langue parlée : la choisir affiche la sienne.
+        foreach (var (language, words) in config.RemovedWordsByLanguage)
+        {
+            _wordsText[language] = string.Join(", ", words);
+        }
+        foreach (var (code, name) in Languages)
+        {
+            WordsLanguageComboBox.Items.Add(new ComboBoxItem { Content = name, Tag = code });
+        }
+        // Langue ajoutée à la main dans appsettings.json : proposée sous son code.
+        foreach (var code in _wordsText.Keys.Where(k => Languages.All(l => !l.Code.Equals(k, StringComparison.OrdinalIgnoreCase))))
+        {
+            WordsLanguageComboBox.Items.Add(new ComboBoxItem { Content = code, Tag = code });
+        }
+
         LanguageComboBox.Items.Add(new ComboBoxItem { Content = Loc.Text("Voice.AutoDetect"), Tag = "auto" });
         foreach (var (code, name) in Languages)
         {
@@ -71,6 +91,9 @@ public partial class VoiceSettingsPanel : UserControl
         LanguageComboBox.SelectedItem = LanguageComboBox.Items.OfType<ComboBoxItem>()
             .FirstOrDefault(i => string.Equals((string)i.Tag, config.Language, StringComparison.OrdinalIgnoreCase))
             ?? LanguageComboBox.Items[1];
+
+        // Détection automatique : la liste du français est affichée par défaut.
+        WordsLanguageComboBox.SelectedItem ??= WordsLanguageComboBox.Items[0];
 
         foreach (var minutes in UnloadDelays)
         {
@@ -90,6 +113,37 @@ public partial class VoiceSettingsPanel : UserControl
         config.Model = SelectedModel.Id;
         config.Language = (string)((ComboBoxItem)LanguageComboBox.SelectedItem).Tag;
         config.UnloadAfterMinutes = (int)((ComboBoxItem)UnloadComboBox.SelectedItem).Tag;
+
+        if (_wordsLanguage is not null) _wordsText[_wordsLanguage] = RemovedWordsBox.Text;
+        config.RemovedWordsByLanguage = _wordsText.ToDictionary(
+            entry => entry.Key,
+            entry => entry.Value
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList(),
+            StringComparer.OrdinalIgnoreCase);
+        config.RemovedWords = null;
+    }
+
+    // La liste des mots retirés suit la langue parlée ; en détection automatique, elle
+    // reste sur la dernière affichée.
+    private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if ((LanguageComboBox.SelectedItem as ComboBoxItem)?.Tag is not string language || language == "auto") return;
+
+        WordsLanguageComboBox.SelectedItem = WordsLanguageComboBox.Items.OfType<ComboBoxItem>()
+            .FirstOrDefault(i => string.Equals((string)i.Tag, language, StringComparison.OrdinalIgnoreCase));
+    }
+
+    // Changement de langue de la liste : celle en cours d'édition est gardée en mémoire.
+    private void WordsLanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_wordsLanguage is not null) _wordsText[_wordsLanguage] = RemovedWordsBox.Text;
+
+        _wordsLanguage = (WordsLanguageComboBox.SelectedItem as ComboBoxItem)?.Tag as string;
+        RemovedWordsBox.Text = _wordsLanguage is not null && _wordsText.TryGetValue(_wordsLanguage, out var text)
+            ? text
+            : string.Empty;
     }
 
     /// <summary>Interrompt le téléchargement en cours, qui pourra reprendre plus tard.</summary>

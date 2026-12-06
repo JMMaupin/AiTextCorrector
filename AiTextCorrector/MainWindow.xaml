@@ -72,6 +72,10 @@
                                  L'icône et la couleur changent pendant l'écoute (MainWindow.Dictation). -->
                             <ui:Button Name="DictateButton" Icon="{ui:SymbolIcon Mic24}" Appearance="Secondary" Margin="8,0,0,0"
                                        ToolTip="{loc:Text Main.DictateTooltip}" Click="DictateButton_Click"/>
+                            <!-- Recolle le texte source tel quel (une dictée, par exemple) dans
+                                 l'application d'origine, sans passer par une correction. -->
+                            <ui:Button Name="PasteSourceBackButton" Icon="{ui:SymbolIcon Send24}" Appearance="Secondary" Margin="8,0,0,0"
+                                       ToolTip="{loc:Text Main.PasteSourceBackTooltip}" Click="PasteSourceBackButton_Click"/>
                             <ui:Button Name="ExplainedCorrectionButton" Content="{loc:Text Main.ExplainedCorrection}" Appearance="Primary" MinWidth="110" Margin="16,0,0,0"
                                        ToolTip="{loc:Text Main.ExplainedCorrectionTooltip}"
                                        Click="ExplainedCorrectionButton_Click"/>

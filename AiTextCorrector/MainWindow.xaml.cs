@@ -736,6 +736,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         PasteClipboardButton.IsEnabled = !busy;
         CopyResultButton.IsEnabled = !busy;
         PasteBackButton.IsEnabled = !busy;
+        PasteSourceBackButton.IsEnabled = !busy;
         ClearInputButton.IsEnabled = !busy;
         ClearOutputButton.IsEnabled = !busy;
         AutoCopyCheckBox.IsEnabled = !busy;
@@ -800,6 +801,25 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         }
     }
 
+    // Texte source recollé sans correction : une dictée Whisper est déjà propre.
+    private async void PasteSourceBackButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(InputTextBox.Text))
+            {
+                StatusTextBlock.Text = Loc.Text("Status.NoSourceToPasteBack");
+                return;
+            }
+
+            await PasteBackAsync(InputTextBox.Text);
+        }
+        catch (Exception ex)
+        {
+            StatusTextBlock.Text = Loc.Format("Status.PasteBackFailed", ex.Message);
+        }
+    }
+
     private async Task PasteBackInternalAsync()
     {
         if (string.IsNullOrWhiteSpace(OutputTextBox.Text))
@@ -808,9 +828,18 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             return;
         }
 
+        await PasteBackAsync(OutputTextBox.Text);
+    }
+
+    /// <summary>
+    /// Colle le texte dans la fenêtre qui avait le focus à l'appui du raccourci :
+    /// Windows lui rend aussi son champ actif, le texte arrive donc au curseur.
+    /// </summary>
+    private async Task PasteBackAsync(string source)
+    {
         var text = AsciiOnlyCheckBox.IsChecked == true
-            ? _textTransformService.ToAsciiPlainText(OutputTextBox.Text)
-            : _textTransformService.ToPlainUnicodeText(OutputTextBox.Text);
+            ? _textTransformService.ToAsciiPlainText(source)
+            : _textTransformService.ToPlainUnicodeText(source);
 
         _clipboardService.WritePlainText(text);
         Hide();

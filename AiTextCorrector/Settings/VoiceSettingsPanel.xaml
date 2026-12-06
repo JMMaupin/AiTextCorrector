@@ -39,7 +39,17 @@
                 <ProgressBar Name="DownloadProgress" Height="4" Margin="0,8,0,0" Minimum="0" Maximum="1" Visibility="Collapsed"/>
 
                 <ui:TextBlock Text="{loc:Text Voice.LanguageLabel}" FontWeight="SemiBold" Margin="0,20,0,4"/>
-                <ComboBox Name="LanguageComboBox"/>
+                <ComboBox Name="LanguageComboBox" SelectionChanged="LanguageComboBox_SelectionChanged"/>
+
+                <!-- Mots retirés de chaque dictée, sur le PC, sans IA (SpeechTranscriber.RemoveWords).
+                     Une liste par langue ; le sélecteur suit la langue parlée. -->
+                <DockPanel Margin="0,20,0,4">
+                    <ComboBox Name="WordsLanguageComboBox" DockPanel.Dock="Right" MinWidth="150"
+                              SelectionChanged="WordsLanguageComboBox_SelectionChanged"/>
+                    <ui:TextBlock Text="{loc:Text Voice.RemovedWordsLabel}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ui:TextBox Name="RemovedWordsBox"/>
+                <ui:TextBlock Text="{loc:Text Voice.RemovedWordsHelp}" Appearance="Secondary" TextWrapping="Wrap" Margin="0,4,0,0"/>
 
                 <ui:TextBlock Text="{loc:Text Voice.UnloadLabel}" FontWeight="SemiBold" Margin="0,20,0,4"/>
                 <ComboBox Name="UnloadComboBox"/>

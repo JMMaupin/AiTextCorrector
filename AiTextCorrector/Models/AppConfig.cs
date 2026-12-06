@@ -51,6 +51,35 @@ public class VoiceConfig
     // Minutes d'inactivité avant de libérer la mémoire du GPU. 0 : juste après
     // chaque dictée ; négatif : jamais (le modèle reste chargé).
     public int UnloadAfterMinutes { get; set; } = 5;
+
+    /// <summary>
+    /// Mots retirés de chaque dictée, par code de langue parlée, lettres répétées
+    /// comprises (SpeechTranscriber.RemoveWords). Une liste par langue : « um » est
+    /// une hésitation en anglais mais un article en portugais. En détection
+    /// automatique, la liste de la langue détectée s'applique.
+    /// </summary>
+    public Dictionary<string, List<string>> RemovedWordsByLanguage { get; set; } = DefaultRemovedWords();
+
+    /// <summary>Ancienne liste unique (1.6.9), reportée sur le français au chargement.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? RemovedWords { get; set; }
+
+    /// <summary>Liste de la langue donnée, vide si elle n'en a pas.</summary>
+    public IReadOnlyList<string> RemovedWordsFor(string? language) =>
+        language is not null && RemovedWordsByLanguage.TryGetValue(language, out var words) ? words : [];
+
+    // Hésitations et tics sans aucun sens à l'écrit, seulement. « hm » couvre aussi
+    // « hmm » et « hmmm ».
+    public static Dictionary<string, List<string>> DefaultRemovedWords() => new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["fr"] = ["euh", "heu", "hum", "hm", "hein"],
+        ["en"] = ["uh", "um", "uhm", "erm", "hm"],
+        ["de"] = ["äh", "ähm", "öhm", "hm"],
+        ["es"] = ["eh", "ehm", "em", "hm"],
+        ["it"] = ["ehm", "uhm", "hm"],
+        ["pt"] = ["ãh", "ahn", "hum", "hm"],
+        ["nl"] = ["eh", "ehm", "uh", "uhm", "hm"],
+    };
 }
 
 public class HotkeyConfig
