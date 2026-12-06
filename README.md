@@ -359,9 +359,9 @@ Settings of the [dictation](#dictation).
   without waiting for **Save**.
 - **Words removed from dictation**: comma-separated words or expressions removed from every
   dictation on this computer, without AI. There is one list per spoken language, since a filler
-  in one language can be a real word in another ("um" means "a" in Portuguese): the selector on
-  the right follows the spoken language, and can show another language's list to edit it. With
-  automatic detection, the list of the detected language applies. By default:
+  in one language can be a real word in another ("um" means "a" in Portuguese): the field shows the list of the
+  spoken language chosen above. With automatic detection, the list of the detected language
+  applies, and the field is greyed out: choose a spoken language to edit its list. By default:
 
   | Language | Words |
   | --- | --- |

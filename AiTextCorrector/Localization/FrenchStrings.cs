@@ -195,8 +195,10 @@ internal static class FrenchStrings
         { "Voice.UnloadAfterMinutes", "Après {0} minutes sans dictée" },
         { "Voice.UnloadAfterHour", "Après 1 heure sans dictée" },
         { "Voice.UnloadNever", "Jamais : garder le modèle chargé" },
-        { "Voice.RemovedWordsLabel", "Mots retirés de la dictée" },
-        { "Voice.RemovedWordsHelp", "Une liste par langue parlée, choisie à droite ; en détection automatique, celle de la langue détectée s'applique. Séparés par des virgules. Retirés sur cet ordinateur, sans IA, partout où ils apparaissent en mot entier, avec leurs formes allongées (« euh » couvre aussi « euuuh », « hm » couvre « hmmm ») et la virgule qui suit. Évite les mots qui ont aussi un sens à l'écrit, comme « bon » ou « alors » : ils seraient retirés partout." },
+        { "Voice.RemovedWordsLabel", "Mots retirés de la dictée ({0})" },
+        { "Voice.RemovedWordsLabelAuto", "Mots retirés de la dictée" },
+        { "Voice.RemovedWordsAuto", "Choisis une langue parlée ci-dessus pour modifier sa liste" },
+        { "Voice.RemovedWordsHelp", "Séparés par des virgules. Retirés sur cet ordinateur, sans IA, partout où ils apparaissent en mot entier, avec leurs formes allongées (« euh » couvre aussi « euuuh », « hm » couvre « hmmm ») et la virgule qui suit. Chaque langue parlée a sa propre liste ; en détection automatique, celle de la langue détectée s'applique. Évite les mots qui ont aussi un sens à l'écrit, comme « bon » ou « alors » : ils seraient retirés partout." },
         { "Voice.UnloadHelp", "Le modèle est chargé dans la mémoire de la carte graphique (2 Go environ pour Turbo) quand tu cliques sur le micro, pendant que tu parles. Il y reste pour les dictées suivantes, puis il est libéré après ce délai." },
 
         { "Setup.Title", "Installer {0}" },

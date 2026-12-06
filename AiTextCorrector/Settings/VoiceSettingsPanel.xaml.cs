@@ -73,16 +73,6 @@ public partial class VoiceSettingsPanel : UserControl
         {
             _wordsText[language] = string.Join(", ", words);
         }
-        foreach (var (code, name) in Languages)
-        {
-            WordsLanguageComboBox.Items.Add(new ComboBoxItem { Content = name, Tag = code });
-        }
-        // Langue ajoutée à la main dans appsettings.json : proposée sous son code.
-        foreach (var code in _wordsText.Keys.Where(k => Languages.All(l => !l.Code.Equals(k, StringComparison.OrdinalIgnoreCase))))
-        {
-            WordsLanguageComboBox.Items.Add(new ComboBoxItem { Content = code, Tag = code });
-        }
-
         LanguageComboBox.Items.Add(new ComboBoxItem { Content = Loc.Text("Voice.AutoDetect"), Tag = "auto" });
         foreach (var (code, name) in Languages)
         {
@@ -92,8 +82,6 @@ public partial class VoiceSettingsPanel : UserControl
             .FirstOrDefault(i => string.Equals((string)i.Tag, config.Language, StringComparison.OrdinalIgnoreCase))
             ?? LanguageComboBox.Items[1];
 
-        // Détection automatique : la liste du français est affichée par défaut.
-        WordsLanguageComboBox.SelectedItem ??= WordsLanguageComboBox.Items[0];
 
         foreach (var minutes in UnloadDelays)
         {
@@ -125,25 +113,26 @@ public partial class VoiceSettingsPanel : UserControl
         config.RemovedWords = null;
     }
 
-    // La liste des mots retirés suit la langue parlée ; en détection automatique, elle
-    // reste sur la dernière affichée.
+    /// <summary>
+    /// Le champ des mots retirés montre la liste de la langue parlée ; celle qu'on
+    /// quittait est gardée en mémoire. En détection automatique, aucune langue n'est
+    /// à éditer : le champ est grisé, et la liste de la langue détectée s'appliquera.
+    /// </summary>
     private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if ((LanguageComboBox.SelectedItem as ComboBoxItem)?.Tag is not string language || language == "auto") return;
-
-        WordsLanguageComboBox.SelectedItem = WordsLanguageComboBox.Items.OfType<ComboBoxItem>()
-            .FirstOrDefault(i => string.Equals((string)i.Tag, language, StringComparison.OrdinalIgnoreCase));
-    }
-
-    // Changement de langue de la liste : celle en cours d'édition est gardée en mémoire.
-    private void WordsLanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_wordsLanguage is not null) _wordsText[_wordsLanguage] = RemovedWordsBox.Text;
 
-        _wordsLanguage = (WordsLanguageComboBox.SelectedItem as ComboBoxItem)?.Tag as string;
+        var item = LanguageComboBox.SelectedItem as ComboBoxItem;
+        var language = item?.Tag as string;
+        _wordsLanguage = language is null || language == "auto" ? null : language;
+
+        RemovedWordsBox.IsEnabled = _wordsLanguage is not null;
         RemovedWordsBox.Text = _wordsLanguage is not null && _wordsText.TryGetValue(_wordsLanguage, out var text)
             ? text
             : string.Empty;
+        RemovedWordsLabel.Text = _wordsLanguage is not null
+            ? Loc.Format("Voice.RemovedWordsLabel", item!.Content)
+            : Loc.Text("Voice.RemovedWordsLabelAuto");
     }
 
     /// <summary>Interrompt le téléchargement en cours, qui pourra reprendre plus tard.</summary>
