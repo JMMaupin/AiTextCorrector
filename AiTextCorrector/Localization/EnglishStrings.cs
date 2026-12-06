@@ -187,7 +187,7 @@ internal static class EnglishStrings
         { "Voice.FolderPlaceholder", "No folder chosen" },
         { "Voice.Browse", "Browse…" },
         { "Voice.FolderDialogTitle", "Folder for the voice model" },
-        { "Voice.FolderHelp", "By default, the application data folder of your Windows account. Each model is stored with its speech engine in a subfolder named after it, such as Whisper Large v3 Turbo, and takes 0.6 to 3.1 GB: choose another drive if this one lacks space." },
+        { "Voice.FolderHelp", "By default, the application data folder of your Windows account. Each model is stored with its speech engine in a subfolder named after it, such as Whisper Large v3 Turbo, and takes 0.6 to 3.1 GB: choose another drive if this one lacks space. Choose it before ticking speech recognition: changing it later does not move the models already downloaded (move their subfolder yourself, or download them again)." },
         { "Voice.ModelLabel", "Model" },
         { "Voice.ModelTurbo", "Whisper Large v3 Turbo" },
         { "Voice.ModelTurboCompact", "Whisper Large v3 Turbo compact" },

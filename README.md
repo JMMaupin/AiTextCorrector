@@ -336,7 +336,10 @@ Settings of the [dictation](#dictation).
   `%LOCALAPPDATA%\AiTextCorrector\Models`, the standard Windows location for an application's
   large local data. Change it if that drive lacks space. Each model gets a subfolder named after
   it, which also holds its speech engine, for example `G:\AI Models\Whisper Large v3 Turbo`.
-  Deleting that subfolder removes the model entirely.
+  Deleting that subfolder removes the model entirely. The folder sits above the checkbox and can be
+  changed while speech recognition is off: choose it before ticking the box, which starts the
+  download. Changing it later does not move the models already downloaded: move their subfolder
+  yourself, or download them again.
 - **Model**:
 
   | Model | Download | Use |

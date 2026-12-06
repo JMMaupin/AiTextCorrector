@@ -7,6 +7,16 @@
         <StackPanel Margin="0,0,8,0">
             <ui:TextBlock Text="{loc:Text Voice.Intro}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
+            <!-- Dossier avant la case, et toujours modifiable : cocher la case lance le
+                 téléchargement, il doit pouvoir être choisi avant. -->
+            <ui:TextBlock Text="{loc:Text Voice.FolderLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+            <DockPanel>
+                <ui:Button Name="BrowseButton" DockPanel.Dock="Right" Content="{loc:Text Voice.Browse}"
+                           Icon="{ui:SymbolIcon Folder24}" Margin="8,0,0,0" Click="BrowseButton_Click"/>
+                <ui:TextBox Name="FolderBox" IsReadOnly="True" PlaceholderText="{loc:Text Voice.FolderPlaceholder}"/>
+            </DockPanel>
+            <ui:TextBlock Text="{loc:Text Voice.FolderHelp}" Appearance="Secondary" TextWrapping="Wrap" Margin="0,4,0,16"/>
+
             <!-- Désactivée par défaut ; la cocher la première fois télécharge le modèle. -->
             <CheckBox Name="EnableCheckBox" Content="{loc:Text Voice.Enable}" FontWeight="SemiBold"
                       Margin="0,0,0,4" Click="EnableCheckBox_Click"/>
@@ -15,13 +25,6 @@
 
             <!-- Réglages grisés tant que la reconnaissance vocale est désactivée. -->
             <StackPanel Name="OptionsPanel">
-                <ui:TextBlock Text="{loc:Text Voice.FolderLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                <DockPanel>
-                    <ui:Button Name="BrowseButton" DockPanel.Dock="Right" Content="{loc:Text Voice.Browse}"
-                               Icon="{ui:SymbolIcon Folder24}" Margin="8,0,0,0" Click="BrowseButton_Click"/>
-                    <ui:TextBox Name="FolderBox" IsReadOnly="True" PlaceholderText="{loc:Text Voice.FolderPlaceholder}"/>
-                </DockPanel>
-                <ui:TextBlock Text="{loc:Text Voice.FolderHelp}" Appearance="Secondary" TextWrapping="Wrap" Margin="0,4,0,16"/>
 
                 <ui:TextBlock Text="{loc:Text Voice.ModelLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
                 <ComboBox Name="ModelComboBox" SelectionChanged="ModelComboBox_SelectionChanged"/>

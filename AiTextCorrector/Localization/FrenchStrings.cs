@@ -170,7 +170,7 @@ internal static class FrenchStrings
         { "Voice.FolderPlaceholder", "Aucun dossier choisi" },
         { "Voice.Browse", "Parcourir…" },
         { "Voice.FolderDialogTitle", "Dossier du modèle vocal" },
-        { "Voice.FolderHelp", "Par défaut, le dossier des données d'applications de ton compte Windows. Chaque modèle y est rangé avec son moteur de reconnaissance dans un sous-dossier à son nom, comme Whisper Large v3 Turbo, et occupe 0,6 à 3,1 Go : choisis un autre disque si celui-ci manque de place." },
+        { "Voice.FolderHelp", "Par défaut, le dossier des données d'applications de ton compte Windows. Chaque modèle y est rangé avec son moteur de reconnaissance dans un sous-dossier à son nom, comme Whisper Large v3 Turbo, et occupe 0,6 à 3,1 Go : choisis un autre disque si celui-ci manque de place. Choisis-le avant de cocher la reconnaissance vocale : le changer ensuite ne déplace pas les modèles déjà téléchargés (déplace leur sous-dossier toi-même, ou télécharge-les à nouveau)." },
         { "Voice.ModelLabel", "Modèle" },
         { "Voice.ModelTurbo", "Whisper Large v3 Turbo" },
         { "Voice.ModelTurboCompact", "Whisper Large v3 Turbo compact" },
