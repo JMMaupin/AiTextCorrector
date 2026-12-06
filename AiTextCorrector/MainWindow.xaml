@@ -66,7 +66,10 @@
                 <GroupBox Header="{loc:Text Main.SourceText}" Padding="8" Margin="0,0,6,0">
                     <DockPanel>
                         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                            <ui:Button Name="PasteClipboardButton" Content="{loc:Text Main.PasteFromClipboard}" MinWidth="220" Margin="0,0,8,0" Click="PasteClipboardButton_Click"/>
+                            <!-- Boutons d'icône avec infobulle : la rangée tient sur une ligne
+                                 dès la largeur par défaut de la fenêtre (1100). -->
+                            <ui:Button Name="PasteClipboardButton" Icon="{ui:SymbolIcon ClipboardPaste24}" Appearance="Secondary" Margin="0,0,8,0"
+                                       ToolTip="{loc:Text Main.PasteFromClipboard}" Click="PasteClipboardButton_Click"/>
                             <ui:Button Name="ClearInputButton" Content="{loc:Text Main.Clear}" MinWidth="90" Click="ClearInputButton_Click"/>
                             <!-- Dictée : un clic pour parler, un second pour insérer le texte au curseur.
                                  L'icône et la couleur changent pendant l'écoute (MainWindow.Dictation). -->
@@ -104,17 +107,17 @@
             </Grid>
 
             <WrapPanel Grid.Row="2" Margin="0,12,0,0">
-                <ui:Button Name="StrictCorrectionButton" Content="{loc:Text Main.StrictCorrection}" Appearance="Primary" MinWidth="150" Margin="0,0,8,0" Click="StrictCorrectionButton_Click"/>
-                <ui:Button Name="RewriteLightButton" Content="{loc:Text Main.CorrectionAndRewrite}" Appearance="Primary" MinWidth="210" Margin="0,0,8,0" Click="RewriteLightButton_Click"/>
-                <ui:Button Name="ProfessionalButton" Content="{loc:Text Main.ProfessionalStyle}" Appearance="Primary" MinWidth="120" Margin="0,0,8,0" Click="ProfessionalButton_Click"/>
-                <ui:Button Name="CustomButton" Content="{loc:Text Main.CustomPrompt}" Appearance="Primary" MinWidth="120" Margin="0,0,24,0" Click="CustomButton_Click"/>
+                <ui:Button Name="StrictCorrectionButton" Content="{loc:Text Main.StrictCorrection}" Appearance="Primary" Margin="0,0,8,0" Click="StrictCorrectionButton_Click"/>
+                <ui:Button Name="RewriteLightButton" Content="{loc:Text Main.CorrectionAndRewrite}" Appearance="Primary" Margin="0,0,8,0" Click="RewriteLightButton_Click"/>
+                <ui:Button Name="ProfessionalButton" Content="{loc:Text Main.ProfessionalStyle}" Appearance="Primary" Margin="0,0,8,0" Click="ProfessionalButton_Click"/>
+                <ui:Button Name="CustomButton" Content="{loc:Text Main.CustomPrompt}" Appearance="Primary" Margin="0,0,16,0" Click="CustomButton_Click"/>
 
                 <!-- Traduction du texte corrigé vers la langue choisie. -->
-                <ui:Button Name="TranslateButton" Content="{loc:Text Main.Translate}" Icon="{ui:SymbolIcon Translate24}" Appearance="Primary" MinWidth="120" Margin="0,0,8,0"
+                <ui:Button Name="TranslateButton" Content="{loc:Text Main.Translate}" Icon="{ui:SymbolIcon Translate24}" Appearance="Primary" Margin="0,0,8,0"
                            ToolTip="{loc:Text Main.TranslateTooltip}" Click="TranslateButton_Click"/>
                 <!-- La saisie d'une nouvelle langue prend la place de la liste, le temps de
                      l'ajout : la rangée ne bouge pas et ne passe pas à la ligne. -->
-                <Grid Width="200" Margin="0,0,8,0" VerticalAlignment="Center">
+                <Grid Width="160" Margin="0,0,8,0" VerticalAlignment="Center">
                     <ComboBox Name="LanguageComboBox" ToolTip="{loc:Text Main.TargetLanguageTooltip}" SelectionChanged="LanguageComboBox_SelectionChanged"/>
                     <controls:LanguageSuggestBox x:Name="AddLanguageBox" Visibility="Collapsed"
                                                  LanguageSubmitted="AddLanguageBox_LanguageSubmitted" Cancelled="AddLanguageBox_Cancelled"/>

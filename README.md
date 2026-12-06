@@ -161,7 +161,7 @@ the settings. Here is what each control does:
 | **Plain ASCII mode** | Remove accents and every non-ASCII character from the result. |
 | **Paste back automatically** | Paste each result back into the original application automatically. |
 | Gear button | Open the [settings](#settings). |
-| **Paste from clipboard** | Load the clipboard into the source box. |
+| Clipboard button | Load the clipboard into the source box (tooltip **Paste from clipboard**). |
 | **Clear** | Clear the box above which it sits. |
 | Microphone button | [Dictate](#dictation) into the source box, at the cursor. |
 | Send button | Paste the source text back into the original application as it is, without correction: the quickest way to type a dictation there. |
