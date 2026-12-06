@@ -84,6 +84,9 @@ select text  ->  press the shortcut  ->  click a correction mode  ->  paste back
 2. Run it. The executable is not code-signed, so Windows SmartScreen may show
    *"Windows protected your PC"*: click **More info**, then **Run anyway**.
 3. The installation window opens:
+
+   ![Installation window](docs/images/setup.png)
+
    - **Install** copies the application for your Windows account only, with no administrator
      rights, to `%LOCALAPPDATA%\Programs\AiTextCorrector`. It adds an **AI Text Corrector**
      shortcut to the Start menu and an entry in *Settings > Apps > Installed apps*. Leave
@@ -146,6 +149,8 @@ You can also type or paste text directly into the source box.
 
 ### The main window
 
+![Main window, empty](docs/images/main-window-empty.png)
+
 Labels below are those of the English interface; the [interface language](#language) is set in
 the settings. Here is what each control does:
 
@@ -176,11 +181,15 @@ stays French. Every prompt can be changed in [Settings > Prompts](#prompts).
 
 ### Dictation
 
+![Dictation, listening](docs/images/dictation.png)
+
 Click the microphone button, speak, then click it again: the text is inserted at the cursor of the
 source box, replacing the selection if there is one. The status bar shows the elapsed time while
 you speak, then how long the transcription took and whether it ran on the GPU or the CPU. Hiding
 the window or opening the settings while listening cancels the dictation. A recording stops by
 itself after 10 minutes.
+
+![Dictation inserted](docs/images/dictation-inserted.png)
 
 The words listed in [Settings > Voice](#voice) for the spoken language are removed from every
 dictation, lengthened or not: by default "euh", "heu", "hum", "hm" and "hein" in French, "uh",
@@ -274,6 +283,8 @@ correction and says so in the status bar.
   **Run with Windows** (start at logon) and **Quit** (quit the application).
 - Starting the application a second time shows the window of the instance already running.
 
+![Notification area menu](docs/images/tray-menu.png)
+
 ## Settings
 
 The gear button opens the settings window. Its first five tabs are saved together with **Save**;
@@ -282,11 +293,15 @@ that tab to the front and explains the problem; nothing is written until it is f
 
 ### Shortcut
 
+![Shortcut tab](docs/images/settings-shortcut.png)
+
 Click the field, then press the combination you want: at least one modifier (`Ctrl`, `Shift`,
 `Alt` or `Win`) plus a key. The field turns green if the combination is free, or red if another
 application or Windows already uses it.
 
 ### API keys
+
+![API keys tab](docs/images/settings-api-keys.png)
 
 One field per provider. Leave a field empty to keep the saved key, type a value to replace it,
 or click **Clear** to delete it when you save (**Restore** cancels the deletion). Saved keys are
@@ -302,6 +317,8 @@ translation prompt, `{language}` is replaced by the selected target language; if
 the target language is appended automatically.
 
 ### Language
+
+![Language tab](docs/images/settings-language.png)
 
 Language of the windows and messages. **English** and **French** are built in. At the first
 start, the app uses French if Windows is in French, and English otherwise. The new language
@@ -325,6 +342,8 @@ those. You can fix a phrase by editing the file while the application is closed;
 file removes the language from the list.
 
 ### Voice
+
+![Voice tab](docs/images/settings-voice.png)
 
 Settings of the [dictation](#dictation).
 
@@ -385,7 +404,10 @@ Settings of the [dictation](#dictation).
 
 ### About
 
-The author of the application: AI Text Corrector by diJMedia Jean-Marie Maupin.
+![About tab](docs/images/settings-about.png)
+
+The author of the application, AI Text Corrector by diJMedia Jean-Marie Maupin, and a link to
+this project on GitHub, opened in your browser.
 
 ## AI providers and models
 

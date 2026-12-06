@@ -215,7 +215,7 @@ internal static class EnglishStrings
         { "Voice.RemovedWordsLabel", "Words removed from dictation ({0})" },
         { "Voice.RemovedWordsLabelAuto", "Words removed from dictation" },
         { "Voice.RemovedWordsAuto", "Choose a spoken language above to edit its list" },
-        { "Voice.RemovedWordsHelp", "Separated by commas. Removed on this computer, without AI, wherever they appear as whole words, with their lengthened forms (\"euh\" also covers \"euuuh\", \"hm\" covers \"hmmm\") and the comma that follows. Each spoken language has its own list; with automatic detection, the list of the detected language applies. Avoid words that also have a meaning in writing, such as \"bon\" or \"alors\": they would be removed everywhere." },
+        { "Voice.RemovedWordsHelp", "Separated by commas. Removed on this computer, without AI, wherever they appear as whole words, with their lengthened forms (\"uh\" also covers \"uhhh\", \"hm\" covers \"hmmm\") and the comma that follows. Each spoken language has its own list; with automatic detection, the list of the detected language applies. Avoid words that also have a meaning in writing, such as \"like\" or \"so\": they would be removed everywhere." },
         { "Voice.UnloadHelp", "The model is loaded into the graphics card memory (about 2 GB for Turbo) when you click the microphone, while you speak. It stays there for the next dictations, then is freed after this delay." },
 
         // Installation et désinstallation.

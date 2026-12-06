@@ -45,6 +45,20 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
     // Pas d'enregistrement pendant une traduction : la langue choisie serait celle
     // d'avant, et la nouvelle n'apparaîtrait qu'à la prochaine ouverture. Ni pendant
     // un téléchargement du modèle, dont le dossier et le modèle sont figés.
+    // Lien de l'onglet About : ouvert dans le navigateur par défaut.
+    private void ProjectLink_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch
+        {
+            // Aucun navigateur associé : le lien reste lisible et copiable à la main.
+        }
+        e.Handled = true;
+    }
+
     private void Panel_BusyChanged(object? sender, EventArgs e) =>
         SaveButton.IsEnabled = !LanguagePanel.IsBusy && !VoicePanel.IsBusy;
 

@@ -21,13 +21,14 @@ internal static class AppInfo
 
     private static string ReadProduct()
     {
-        var product = Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyProductAttribute>()?.Product;
+        var product = typeof(AppInfo).Assembly.GetCustomAttribute<AssemblyProductAttribute>()?.Product;
         return string.IsNullOrWhiteSpace(product) ? "AI Text Corrector" : product;
     }
 
     private static string ReadVersion()
     {
-        var assembly = Assembly.GetEntryAssembly();
+        // Assembly de l'application elle-même, et non le programme lancé (outils de test).
+        var assembly = typeof(AppInfo).Assembly;
 
         // AssemblyInformationalVersion porte la version SemVer complète, suffixe de
         // pré-version compris (« 1.2.0-beta »), là où AssemblyVersion la tronque en

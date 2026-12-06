@@ -46,8 +46,15 @@
             </TabItem>
             <!-- Auteur : nom propre, non traduit. -->
             <TabItem x:Name="AboutTab" Header="{loc:Text Settings.AboutTab}">
-                <ui:TextBlock Text="AI Text Corrector by diJMedia Jean-Marie Maupin" Margin="8,16,8,8"
-                              TextWrapping="Wrap"/>
+                <StackPanel Margin="8,16,8,8">
+                    <ui:TextBlock Text="AI Text Corrector by diJMedia Jean-Marie Maupin" TextWrapping="Wrap"/>
+                    <!-- Dépôt du projet : code source, releases et documentation. -->
+                    <TextBlock Margin="0,8,0,0">
+                        <Hyperlink NavigateUri="https://github.com/JMMaupin/AiTextCorrector"
+                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                   RequestNavigate="ProjectLink_RequestNavigate">https://github.com/JMMaupin/AiTextCorrector</Hyperlink>
+                    </TextBlock>
+                </StackPanel>
             </TabItem>
         </TabControl>
 
