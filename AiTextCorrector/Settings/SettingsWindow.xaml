@@ -17,6 +17,73 @@
         WindowCornerPreference="Round"
         ShowInTaskbar="False"
         Topmost="True">
+    <ui:FluentWindow.Resources>
+        <!-- Onglets : le style WPF-UI ne distingue l'onglet actif que par un fond à
+             peine plus clair, presque invisible, et impose une largeur minimale qui
+             répartit les six onglets sur deux rangées. Ici, une rangée unique, des
+             onglets à la largeur de leur libellé, et l'onglet actif souligné d'une
+             barre d'accent, comme dans les Paramètres de Windows. -->
+        <Style TargetType="TabControl" BasedOn="{StaticResource {x:Type TabControl}}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TabPanel Grid.Row="0" IsItemsHost="True" KeyboardNavigation.TabIndex="1"/>
+                            <Border Grid.Row="1" Height="1" Background="{DynamicResource DividerStrokeColorDefaultBrush}"/>
+                            <ContentPresenter Grid.Row="2" ContentSource="SelectedContent" KeyboardNavigation.TabIndex="2"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- BasedOn, ici comme sur le TabControl : seul le modèle est remplacé. Le
+             style WPF-UI du TabControl fixe la couleur du texte, héritée par le
+             contenu des onglets ; sans lui, les textes sans couleur propre passaient
+             au noir, illisibles en thème sombre. Celui du TabItem garde le cadre de
+             focus au clavier. -->
+        <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Grid Margin="0,0,2,0" Background="Transparent">
+                            <Border x:Name="HoverBackground" Margin="0,2,0,5" CornerRadius="4" Background="Transparent"/>
+                            <Grid Margin="12,8,12,11" HorizontalAlignment="Center">
+                                <!-- Copie invisible en gras : réserve la largeur du libellé
+                                     sélectionné, les onglets ne bougent pas au changement. -->
+                                <ContentPresenter ContentSource="Header" TextElement.FontSize="14" TextElement.FontWeight="SemiBold" Visibility="Hidden"/>
+                                <ContentPresenter x:Name="Header" ContentSource="Header" HorizontalAlignment="Center" TextElement.FontSize="14"
+                                                  TextElement.Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            </Grid>
+                            <Border x:Name="SelectionBar" Height="3" Margin="10,0,10,0" CornerRadius="1.5"
+                                    VerticalAlignment="Bottom" Visibility="Hidden"
+                                    Background="{DynamicResource AccentFillColorDefaultBrush}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HoverBackground" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+                                <Setter TargetName="Header" Property="TextElement.Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="SelectionBar" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="Header" Property="TextElement.Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                <Setter TargetName="Header" Property="TextElement.FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Header" Property="TextElement.Foreground" Value="{DynamicResource TextFillColorDisabledBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </ui:FluentWindow.Resources>
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -26,7 +93,7 @@
 
         <ui:TitleBar Grid.Row="0" Title="{loc:Text Settings.Title}" ShowMaximize="False" ShowMinimize="False"/>
 
-        <TabControl x:Name="Tabs" Grid.Row="1" Margin="16,4,16,0">
+        <TabControl x:Name="Tabs" Grid.Row="1" Margin="16,4,16,0" SelectionChanged="Tabs_SelectionChanged">
             <TabItem x:Name="HotkeyTab" Header="{loc:Text Settings.ShortcutTab}">
                 <settings:HotkeySettingsPanel x:Name="HotkeyPanel" Margin="8,16,8,8"/>
             </TabItem>
@@ -44,21 +111,12 @@
                 <settings:VoiceSettingsPanel x:Name="VoicePanel" Margin="8,16,8,8"
                                              BusyChanged="Panel_BusyChanged"/>
             </TabItem>
-            <!-- Auteur : nom propre, non traduit. -->
             <TabItem x:Name="AboutTab" Header="{loc:Text Settings.AboutTab}">
-                <StackPanel Margin="8,16,8,8">
-                    <ui:TextBlock Text="AI Text Corrector by diJMedia Jean-Marie Maupin" TextWrapping="Wrap"/>
-                    <!-- Dépôt du projet : code source, releases et documentation. -->
-                    <TextBlock Margin="0,8,0,0">
-                        <Hyperlink NavigateUri="https://github.com/JMMaupin/AiTextCorrector"
-                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                                   RequestNavigate="ProjectLink_RequestNavigate">https://github.com/JMMaupin/AiTextCorrector</Hyperlink>
-                    </TextBlock>
-                </StackPanel>
+                <settings:AboutPanel Margin="8,16,8,8"/>
             </TabItem>
         </TabControl>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="16,12,16,16">
+        <StackPanel x:Name="FooterButtons" Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="16,12,16,16">
             <ui:Button Content="{loc:Text Settings.Cancel}" MinWidth="100" Margin="0,0,8,0" IsCancel="True"/>
             <ui:Button Name="SaveButton" Content="{loc:Text Settings.Save}" Appearance="Primary" MinWidth="120" Click="Save_Click"/>
         </StackPanel>

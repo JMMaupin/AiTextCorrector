@@ -27,6 +27,8 @@ internal static class EnglishStrings
         { "Tray.Quit", "Quit" },
         { "Tray.Installed", "Installed. Open it from any application with {0}." },
         { "Tray.Updated", "Updated to version {0}." },
+        { "Tray.UpdateAvailable", "Version {0} is available (you have {1}). Click to download it." },
+        { "Tray.DownloadUpdate", "Download version {0}" },
 
         // Fenêtre principale.
         { "Main.SettingsTooltip", "Settings: shortcut, API keys, prompts, language, voice" },
@@ -89,6 +91,7 @@ internal static class EnglishStrings
         { "Status.ClipboardLoaded", "Text loaded from the clipboard." },
         { "Status.NoResultToCopy", "No result to copy." },
         { "Status.PasteBackFailed", "Could not paste the text back: {0}" },
+        { "Status.UpdatePageFailed", "Could not open the download page: {0}" },
         { "Status.NoResultToPasteBack", "No result to paste back." },
         { "Status.NoSourceToPasteBack", "No source text to paste back." },
         { "Status.PastedBack", "Text pasted back into the original application." },
@@ -128,6 +131,20 @@ internal static class EnglishStrings
         { "Settings.AboutTab", "About" },
         { "Settings.Cancel", "Cancel" },
         { "Settings.Save", "Save" },
+
+        // Onglet About de Settings : version et mises à jour.
+        { "About.Version", "Version {0}" },
+        { "About.Updates", "Updates" },
+        { "About.CheckNow", "Check now" },
+        { "About.NotChecked", "Not checked yet. The application checks GitHub at startup, then every 24 hours." },
+        { "About.Checking", "Checking for updates…" },
+        { "About.UpToDate", "✓ You have the latest version." },
+        { "About.NewerThanRelease", "✓ This version is newer than the latest release ({0})." },
+        { "About.UpdateAvailable", "Version {0} is available." },
+        { "About.Download", "Download" },
+        { "About.CheckFailed", "Could not check for updates: {0}" },
+        { "About.LastChecked", "Last checked: {0}. Checked automatically every 24 hours." },
+        { "About.LastSuccess", "Last successful check: {0}." },
 
         // Onglet du raccourci.
         { "Hotkey.Intro", "Shortcut that opens the window from any application and captures the selected text." },

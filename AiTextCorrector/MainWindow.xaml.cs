@@ -11,6 +11,7 @@ using AiTextCorrector.Localization;
 using AiTextCorrector.Models;
 using AiTextCorrector.Services;
 using AiTextCorrector.Settings;
+using AiTextCorrector.Setup;
 using Forms = System.Windows.Forms;
 
 namespace AiTextCorrector;
@@ -29,6 +30,27 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     private Forms.ToolStripMenuItem? _openItem;
     private Forms.ToolStripMenuItem? _runWithWindowsItem;
     private Forms.ToolStripMenuItem? _quitItem;
+    private Forms.ToolStripMenuItem? _updateItem;
+    private Forms.ToolStripSeparator? _updateSeparator;
+
+    // Release plus récente trouvée sur GitHub, sinon null.
+    private AvailableUpdate? _availableUpdate;
+
+    // Vrai si la dernière bulle affichée annonce une mise à jour : un clic dessus
+    // ouvre alors la page de la release. Les autres bulles ne mènent nulle part.
+    private bool _balloonShowsUpdate;
+
+    // Attente avant la première vérification : au démarrage de Windows, le réseau
+    // n'est pas toujours prêt, et la bulle « installé / mis à jour » doit passer d'abord.
+    private static readonly TimeSpan UpdateCheckDelay = TimeSpan.FromSeconds(10);
+
+    // L'application reste des jours dans la zone de notification : GitHub est revu
+    // toutes les 24 h. La boucle se réveille plus souvent et compare l'heure réelle,
+    // car un délai de 24 h d'un seul tenant ne compte pas le temps passé en veille.
+    // Une vérification échouée est retentée au réveil suivant.
+    private static readonly TimeSpan UpdateCheckInterval = TimeSpan.FromHours(24);
+    private static readonly TimeSpan UpdateCheckWakeInterval = TimeSpan.FromMinutes(30);
+
     private readonly AppConfig _config;
     private IntPtr _lastForegroundWindow = IntPtr.Zero;
     // Vrai uniquement quand l'utilisateur choisit « Quitter » dans le menu du systray.
@@ -156,6 +178,13 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         };
 
         var menu = new Forms.ContextMenuStrip();
+
+        // Masqué tant qu'aucune version plus récente n'a été trouvée.
+        _updateItem = new Forms.ToolStripMenuItem(string.Empty, null, (_, _) => OpenUpdatePage()) { Visible = false };
+        _updateSeparator = new Forms.ToolStripSeparator { Visible = false };
+        menu.Items.Add(_updateItem);
+        menu.Items.Add(_updateSeparator);
+
         _openItem = new Forms.ToolStripMenuItem(Loc.Text("Tray.Open"), null, (_, _) => ShowMainWindow());
         menu.Items.Add(_openItem);
 
@@ -177,6 +206,10 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         menu.Items.Add(_quitItem);
         icon.ContextMenuStrip = menu;
         icon.DoubleClick += (_, _) => ShowMainWindow();
+        icon.BalloonTipClicked += (_, _) =>
+        {
+            if (_balloonShowsUpdate) OpenUpdatePage();
+        };
         return icon;
     }
 
@@ -185,6 +218,79 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         if (_openItem is not null) _openItem.Text = Loc.Text("Tray.Open");
         if (_runWithWindowsItem is not null) _runWithWindowsItem.Text = Loc.Text("Tray.RunWithWindows");
         if (_quitItem is not null) _quitItem.Text = Loc.Text("Tray.Quit");
+        if (_updateItem is not null && _availableUpdate is not null)
+        {
+            _updateItem.Text = Loc.Format("Tray.DownloadUpdate", _availableUpdate.Version);
+        }
+    }
+
+    // Vérifie au lancement, puis toutes les 24 h, si une release plus récente existe
+    // sur GitHub. Silencieux en cas d'échec ou si cette version est égale ou plus
+    // récente : l'état détaillé se lit dans Settings > About. Une vérification faite à
+    // la main depuis About compte aussi : elle repousse la suivante de 24 h.
+    private async Task RunUpdateChecksAsync()
+    {
+        UpdateCheckService.Checked += (_, result) =>
+        {
+            if (result.Update is not null) SignalUpdate(result.Update, showBalloon: !result.Interactive);
+        };
+
+        await Task.Delay(UpdateCheckDelay);
+
+        while (!_isExiting)
+        {
+            var lastSuccess = UpdateCheckService.LastSuccessAt ?? DateTime.MinValue;
+            if (DateTime.Now - lastSuccess >= UpdateCheckInterval)
+            {
+                await UpdateCheckService.CheckAsync();
+            }
+
+            await Task.Delay(UpdateCheckWakeInterval);
+        }
+    }
+
+    private void SignalUpdate(AvailableUpdate update, bool showBalloon)
+    {
+        if (_isExiting) return;
+
+        // Version déjà signalée : l'entrée du menu suffit, pas de bulle chaque jour.
+        var isNew = _availableUpdate is null ||
+                    SetupFlow.CompareVersions(update.Version, _availableUpdate.Version) > 0;
+        _availableUpdate = update;
+        UpdateTrayMenuTexts();
+        if (!isNew) return;
+
+        try
+        {
+            _updateItem!.Visible = true;
+            _updateSeparator!.Visible = true;
+            if (!showBalloon) return;
+
+            _balloonShowsUpdate = true;
+            _notifyIcon.ShowBalloonTip(10000, AppInfo.Product,
+                Loc.Format("Tray.UpdateAvailable", update.Version, AppInfo.Version), Forms.ToolTipIcon.Info);
+        }
+        catch
+        {
+            // Icône déjà retirée (fermeture en cours) : rien à signaler.
+        }
+    }
+
+    // Page de la release : notes de version et exe, qui met à jour la copie
+    // installée quand on le lance.
+    private void OpenUpdatePage()
+    {
+        if (_availableUpdate is null) return;
+
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(_availableUpdate.PageUrl) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            StatusTextBlock.Text = Loc.Format("Status.UpdatePageFailed", ex.Message);
+            ShowMainWindow();
+        }
     }
 
     private static System.Drawing.Icon LoadTrayIcon()
@@ -225,6 +331,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
         // Surveillance continue du presse-papiers via les notifications Windows.
         NativeMethods.AddClipboardFormatListener(helper.Handle);
+
+        _ = RunUpdateChecksAsync();
     }
 
     private static (uint Modifiers, uint VirtualKey) ToWin32(HotkeyConfig hk)
@@ -432,6 +540,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         var text = isUpdate
             ? Loc.Format("Tray.Updated", AppInfo.Version)
             : Loc.Format("Tray.Installed", _config.Hotkey.Describe());
+        _balloonShowsUpdate = false;
         _notifyIcon.ShowBalloonTip(5000, AppInfo.Product, text, Forms.ToolTipIcon.Info);
     }
 

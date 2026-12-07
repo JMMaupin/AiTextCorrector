@@ -1,0 +1,33 @@
+<UserControl x:Class="AiTextCorrector.Settings.AboutPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:AiTextCorrector.Localization">
+    <StackPanel>
+        <!-- Auteur : nom propre, non traduit. -->
+        <ui:TextBlock Text="AI Text Corrector by diJMedia Jean-Marie Maupin" TextWrapping="Wrap"/>
+        <ui:TextBlock Name="VersionText" Appearance="Secondary" Margin="0,4,0,0"/>
+        <!-- Dépôt du projet : code source, releases et documentation. -->
+        <TextBlock Margin="0,8,0,0">
+            <Hyperlink NavigateUri="https://github.com/JMMaupin/AiTextCorrector"
+                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                       RequestNavigate="Link_RequestNavigate">https://github.com/JMMaupin/AiTextCorrector</Hyperlink>
+        </TextBlock>
+
+        <!-- État de la vérification des mises à jour (UpdateCheckService). -->
+        <ui:TextBlock Text="{loc:Text About.Updates}" FontWeight="SemiBold" Margin="0,24,0,6"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock Name="UpdateStatusText" TextWrapping="Wrap"/>
+                <ui:TextBlock Name="UpdateDetailText" Appearance="Secondary" TextWrapping="Wrap" Margin="0,2,0,0"/>
+            </StackPanel>
+            <ui:Button Name="CheckNowButton" Grid.Column="1" VerticalAlignment="Center"
+                       Content="{loc:Text About.CheckNow}" Icon="{ui:SymbolIcon ArrowSync24}"
+                       Click="CheckNowButton_Click"/>
+        </Grid>
+    </StackPanel>
+</UserControl>

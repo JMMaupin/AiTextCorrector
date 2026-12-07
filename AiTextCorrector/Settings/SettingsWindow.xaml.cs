@@ -7,7 +7,7 @@ using AiTextCorrector.Services;
 namespace AiTextCorrector.Settings;
 
 /// <summary>
-/// Réglages regroupés en onglets (raccourci, clés API, prompts, langue, voix), enregistrés
+/// Réglages regroupés en onglets (raccourci, clés API, prompts, langue, voix, à propos), enregistrés
 /// ensemble par un seul bouton : rien n'est écrit tant qu'un onglet est invalide.
 /// Seule exception, une traduction de l'interface est enregistrée dès qu'elle est
 /// faite : elle a coûté un appel à l'IA, et ne change rien tant qu'elle n'est pas choisie.
@@ -42,23 +42,33 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
     /// <summary>Faux si la configuration n'a pas pu être écrite sur le disque.</summary>
     public bool ConfigSaved { get; private set; }
 
+    // L'onglet About n'a rien à enregistrer ni à annuler : Save et Cancel y sont
+    // masqués, la croix ou Échap ferment la fenêtre. Les modifications faites dans les
+    // autres onglets restent en attente, à enregistrer depuis l'un d'eux.
+    private void Tabs_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        // L'événement remonte aussi des listes déroulantes contenues dans les onglets.
+        if (!ReferenceEquals(e.OriginalSource, Tabs)) return;
+
+        FooterButtons.Visibility = IsAboutTabSelected ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private bool IsAboutTabSelected => ReferenceEquals(Tabs.SelectedItem, AboutTab);
+
+    // Échap passe d'ordinaire par Cancel (IsCancel), inactif une fois masqué.
+    protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (!e.Handled && e.Key == System.Windows.Input.Key.Escape && IsAboutTabSelected)
+        {
+            e.Handled = true;
+            Close();
+        }
+    }
+
     // Pas d'enregistrement pendant une traduction : la langue choisie serait celle
     // d'avant, et la nouvelle n'apparaîtrait qu'à la prochaine ouverture. Ni pendant
     // un téléchargement du modèle, dont le dossier et le modèle sont figés.
-    // Lien de l'onglet About : ouvert dans le navigateur par défaut.
-    private void ProjectLink_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
-    {
-        try
-        {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
-        }
-        catch
-        {
-            // Aucun navigateur associé : le lien reste lisible et copiable à la main.
-        }
-        e.Handled = true;
-    }
-
     private void Panel_BusyChanged(object? sender, EventArgs e) =>
         SaveButton.IsEnabled = !LanguagePanel.IsBusy && !VoicePanel.IsBusy;
 
