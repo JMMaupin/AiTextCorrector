@@ -39,6 +39,9 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
     /// <summary>Ouvre la fenêtre sur l'onglet de la dictée (micro cliqué sans modèle).</summary>
     public void ShowVoiceTab() => Tabs.SelectedItem = VoiceTab;
 
+    /// <summary>Ouvre la fenêtre sur l'onglet About (mise à jour disponible).</summary>
+    public void ShowAboutTab() => Tabs.SelectedItem = AboutTab;
+
     /// <summary>Faux si la configuration n'a pas pu être écrite sur le disque.</summary>
     public bool ConfigSaved { get; private set; }
 

@@ -7,8 +7,15 @@ using AiTextCorrector.Setup;
 
 namespace AiTextCorrector.Services;
 
-/// <summary>Release GitHub plus récente que la version qui tourne.</summary>
-internal sealed record AvailableUpdate(string Version, string PageUrl);
+/// <summary>
+/// Release GitHub plus récente que la version qui tourne. ExeUrl et ChecksumUrl :
+/// fichiers publiés par release.cmd (AiTextCorrector.exe et son empreinte SHA-256),
+/// null s'ils manquent à la release ; seule la page reste alors proposée.
+/// </summary>
+internal sealed record AvailableUpdate(string Version, string PageUrl, string? ExeUrl, string? ChecksumUrl)
+{
+    public bool CanInstall => ExeUrl is not null && ChecksumUrl is not null;
+}
 
 internal enum UpdateCheckStatus
 {
@@ -132,7 +139,8 @@ internal static class UpdateCheckService
             if (comparison < 0) return new UpdateCheckResult(UpdateCheckStatus.NewerThanRelease, DateTime.Now, latest);
 
             var page = root.TryGetProperty("html_url", out var urlElement) ? urlElement.GetString() : null;
-            var update = new AvailableUpdate(latest, string.IsNullOrWhiteSpace(page) ? ReleasesPageUrl : page);
+            var update = new AvailableUpdate(latest, string.IsNullOrWhiteSpace(page) ? ReleasesPageUrl : page,
+                AssetUrl(root, UpdateInstaller.ExecutableName), AssetUrl(root, UpdateInstaller.ExecutableName + ".sha256"));
             return new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, DateTime.Now, latest, update);
         }
         catch (Exception ex)
@@ -144,6 +152,24 @@ internal static class UpdateCheckService
                 ? ex.Message
                 : ex.InnerException?.Message ?? ex.Message);
         }
+    }
+
+    // Adresse de téléchargement d'un fichier de la release, ou null s'il n'y est pas.
+    private static string? AssetUrl(JsonElement release, string name)
+    {
+        if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) return null;
+
+        foreach (var asset in assets.EnumerateArray())
+        {
+            if (asset.TryGetProperty("name", out var assetName) &&
+                string.Equals(assetName.GetString(), name, StringComparison.OrdinalIgnoreCase) &&
+                asset.TryGetProperty("browser_download_url", out var url))
+            {
+                return url.GetString();
+            }
+        }
+
+        return null;
     }
 
     private static UpdateCheckResult Failure(string error) =>

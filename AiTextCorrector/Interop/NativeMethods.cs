@@ -31,6 +31,13 @@ internal static class NativeMethods
     [DllImport("user32.dll")]
     public static extern bool SetForegroundWindow(IntPtr hWnd);
 
+    // Autorise un autre processus à passer au premier plan (ASFW_ANY : n'importe lequel).
+    // Seul le processus au premier plan peut accorder cette autorisation.
+    public const int ASFW_ANY = -1;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool AllowSetForegroundWindow(int dwProcessId);
+
     // --- Récupération du texte sélectionné dans l'application au premier plan ---
 
     public const ushort VK_CONTROL = 0x11;

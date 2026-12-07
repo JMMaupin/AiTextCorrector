@@ -14,7 +14,7 @@
                        RequestNavigate="Link_RequestNavigate">https://github.com/JMMaupin/AiTextCorrector</Hyperlink>
         </TextBlock>
 
-        <!-- État de la vérification des mises à jour (UpdateCheckService). -->
+        <!-- Vérification (UpdateCheckService) et installation (UpdateInstaller) des mises à jour. -->
         <ui:TextBlock Text="{loc:Text About.Updates}" FontWeight="SemiBold" Margin="0,24,0,6"/>
         <Grid>
             <Grid.ColumnDefinitions>
@@ -23,11 +23,18 @@
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
                 <TextBlock Name="UpdateStatusText" TextWrapping="Wrap"/>
+                <ProgressBar Name="DownloadProgress" Height="4" Minimum="0" Maximum="1"
+                             Margin="0,8,0,4" Visibility="Collapsed"/>
                 <ui:TextBlock Name="UpdateDetailText" Appearance="Secondary" TextWrapping="Wrap" Margin="0,2,0,0"/>
             </StackPanel>
-            <ui:Button Name="CheckNowButton" Grid.Column="1" VerticalAlignment="Center"
-                       Content="{loc:Text About.CheckNow}" Icon="{ui:SymbolIcon ArrowSync24}"
-                       Click="CheckNowButton_Click"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <ui:Button Name="InstallButton" Content="{loc:Text About.InstallUpdate}"
+                           Icon="{ui:SymbolIcon ArrowDownload24}" Appearance="Primary"
+                           Visibility="Collapsed" Click="InstallButton_Click"/>
+                <ui:Button Name="CheckNowButton"
+                           Content="{loc:Text About.CheckNow}" Icon="{ui:SymbolIcon ArrowSync24}"
+                           Click="CheckNowButton_Click"/>
+            </StackPanel>
         </Grid>
     </StackPanel>
 </UserControl>

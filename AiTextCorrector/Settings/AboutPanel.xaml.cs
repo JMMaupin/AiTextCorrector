@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -11,8 +12,9 @@ using AiTextCorrector.Services;
 namespace AiTextCorrector.Settings;
 
 /// <summary>
-/// Onglet « About » : auteur, version, lien du dépôt, et état de la vérification
-/// des mises à jour, avec un bouton pour la relancer à la main.
+/// Onglet « About » : auteur, version, lien du dépôt, état de la vérification des
+/// mises à jour (bouton pour la relancer à la main), et installation d'une mise à
+/// jour disponible sans passer par le navigateur.
 /// </summary>
 public partial class AboutPanel : UserControl
 {
@@ -20,17 +22,33 @@ public partial class AboutPanel : UserControl
     private static readonly Brush ErrorBrush = new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));
     private static readonly Brush SuccessBrush = new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E));
 
+    // Installation en cours : version visée, sinon null.
+    private string? _installingVersion;
+
+    // Téléchargement vérifié : l'installeur a pris le relais et va redémarrer l'application.
+    private bool _installLaunched;
+
+    private double _downloadProgress;
+
+    // Raison du dernier échec d'installation, affichée jusqu'au prochain essai.
+    private string? _installError;
+
+    private CancellationTokenSource? _installCancellation;
+    private bool _closeHooked;
+
     public AboutPanel()
     {
         InitializeComponent();
         VersionText.Text = Loc.Format("About.Version", AppInfo.Version);
 
         // Événements statiques : abonnement le temps de l'affichage seulement, sinon
-        // le service garderait en vie chaque fenêtre Settings déjà fermée.
+        // le service garderait en vie chaque fenêtre Settings déjà fermée. Le panneau,
+        // lui, survit aux changements d'onglet : l'installation en cours continue.
         Loaded += (_, _) =>
         {
             UpdateCheckService.CheckStarted += OnCheckStarted;
             UpdateCheckService.Checked += OnChecked;
+            HookWindowClosed();
             ShowUpdateState();
         };
         Unloaded += (_, _) =>
@@ -40,6 +58,15 @@ public partial class AboutPanel : UserControl
         };
     }
 
+    // Fermeture de Settings pendant le téléchargement : il est abandonné.
+    private void HookWindowClosed()
+    {
+        if (_closeHooked || Window.GetWindow(this) is not { } window) return;
+
+        _closeHooked = true;
+        window.Closed += (_, _) => _installCancellation?.Cancel();
+    }
+
     private void OnCheckStarted(object? sender, EventArgs e) => ShowUpdateState();
 
     private void OnChecked(object? sender, UpdateCheckResult e) => ShowUpdateState();
@@ -47,11 +74,62 @@ public partial class AboutPanel : UserControl
     private async void CheckNowButton_Click(object sender, RoutedEventArgs e) =>
         await UpdateCheckService.CheckAsync(interactive: true);
 
+    private async void InstallButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (UpdateCheckService.LastResult?.Update is not { CanInstall: true } update || _installingVersion is not null) return;
+
+        _installingVersion = update.Version;
+        _installError = null;
+        _downloadProgress = 0;
+        _installCancellation = new CancellationTokenSource();
+        ShowUpdateState();
+
+        try
+        {
+            // Progress<T> rapporte sur le thread de l'interface, où il a été créé.
+            var progress = new Progress<double>(value =>
+            {
+                _downloadProgress = value;
+                ShowUpdateState();
+            });
+            var path = await UpdateInstaller.DownloadAsync(update, progress, _installCancellation.Token);
+
+            // L'exe vérifié remplace la copie installée, puis ferme cette instance et
+            // relance l'application : rien d'autre à faire ici.
+            _installLaunched = true;
+            ShowUpdateState();
+            UpdateInstaller.Launch(path);
+        }
+        catch (OperationCanceledException) when (_installCancellation.IsCancellationRequested)
+        {
+            _installingVersion = null;
+        }
+        catch (Exception ex)
+        {
+            _installingVersion = null;
+            _installLaunched = false;
+
+            // Vérification : message déjà rédigé. Réseau (TLS, DNS…) : le message
+            // interne est souvent le plus parlant.
+            _installError = ex is UpdateVerificationException ? ex.Message : ex.InnerException?.Message ?? ex.Message;
+            ShowUpdateState();
+        }
+    }
+
     private void ShowUpdateState()
     {
-        CheckNowButton.IsEnabled = !UpdateCheckService.IsChecking;
         UpdateStatusText.Inlines.Clear();
         UpdateDetailText.Text = string.Empty;
+        DownloadProgress.Visibility = Visibility.Collapsed;
+        InstallButton.Visibility = Visibility.Collapsed;
+        CheckNowButton.Visibility = Visibility.Visible;
+        CheckNowButton.IsEnabled = !UpdateCheckService.IsChecking;
+
+        if (_installingVersion is not null)
+        {
+            ShowInstallProgress(_installingVersion);
+            return;
+        }
 
         if (UpdateCheckService.IsChecking)
         {
@@ -78,9 +156,7 @@ public partial class AboutPanel : UserControl
                 break;
 
             case UpdateCheckStatus.UpdateAvailable when result.Update is not null:
-                SetStatus(Loc.Format("About.UpdateAvailable", result.Update.Version), null);
-                UpdateStatusText.Inlines.Add(new Run(" "));
-                UpdateStatusText.Inlines.Add(CreateLink(Loc.Text("About.Download"), result.Update.PageUrl));
+                ShowAvailableUpdate(result.Update);
                 break;
 
             default:
@@ -97,6 +173,49 @@ public partial class AboutPanel : UserControl
         {
             UpdateDetailText.Text = Loc.Format("About.LastSuccess", FormatTime(lastSuccess));
         }
+    }
+
+    // Mise à jour disponible : bouton d'installation à la place de « Check now », et
+    // notes de version consultables dans le navigateur pour qui le souhaite.
+    private void ShowAvailableUpdate(AvailableUpdate update)
+    {
+        if (_installError is null)
+        {
+            SetStatus(Loc.Format("About.UpdateAvailable", update.Version), null);
+        }
+        else
+        {
+            SetStatus(Loc.Format("About.UpdateFailed", _installError), ErrorBrush);
+        }
+
+        UpdateStatusText.Inlines.Add(new Run(" "));
+        UpdateStatusText.Inlines.Add(CreateLink(Loc.Text("About.ReleaseNotes"), update.PageUrl));
+
+        // Release sans exe ou sans empreinte : seule la page reste proposée.
+        if (update.CanInstall)
+        {
+            InstallButton.Visibility = Visibility.Visible;
+            InstallButton.IsEnabled = true;
+            CheckNowButton.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void ShowInstallProgress(string version)
+    {
+        InstallButton.Visibility = Visibility.Visible;
+        InstallButton.IsEnabled = false;
+        CheckNowButton.Visibility = Visibility.Collapsed;
+
+        if (_installLaunched)
+        {
+            SetStatus(Loc.Format("About.Installing", version), null);
+            return;
+        }
+
+        var percent = (int)Math.Round(_downloadProgress * 100);
+        SetStatus(Loc.Format("About.Downloading", version, percent), null);
+        DownloadProgress.Value = _downloadProgress;
+        DownloadProgress.Visibility = Visibility.Visible;
     }
 
     private void SetStatus(string text, Brush? brush)
@@ -123,12 +242,12 @@ public partial class AboutPanel : UserControl
     // Date et heure courtes, au format de Windows.
     private static string FormatTime(DateTime time) => time.ToString("g", CultureInfo.CurrentCulture);
 
-    // Liens ouverts dans le navigateur par défaut.
+    // Liens ouverts dans le navigateur par défaut, au-dessus de nos fenêtres.
     private void Link_RequestNavigate(object sender, RequestNavigateEventArgs e)
     {
         try
         {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+            BrowserLauncher.Open(e.Uri.AbsoluteUri);
         }
         catch
         {

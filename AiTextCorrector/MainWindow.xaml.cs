@@ -112,13 +112,37 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
     private void SettingsButton_Click(object sender, RoutedEventArgs e) => OpenSettings();
 
-    private void OpenSettings(bool voiceTab = false)
+    // Settings ouverte (fenêtre modale), sinon null. Le menu de la zone de
+    // notification reste utilisable pendant ce temps : il ne doit pas en ouvrir une seconde.
+    private SettingsWindow? _openSettings;
+
+    /// <param name="selectTab">Onglet à montrer d'emblée (dictée, mise à jour).</param>
+    private void OpenSettings(Action<SettingsWindow>? selectTab = null)
     {
+        if (_openSettings is not null)
+        {
+            selectTab?.Invoke(_openSettings);
+            _openSettings.Activate();
+            return;
+        }
+
         CancelDictation();
 
         var dialog = new SettingsWindow(_config, _configService, _keyStore, _aiService, TryApplyHotkey) { Owner = this };
-        if (voiceTab) dialog.ShowVoiceTab();
-        if (dialog.ShowDialog() != true) return;
+        selectTab?.Invoke(dialog);
+
+        bool? saved;
+        _openSettings = dialog;
+        try
+        {
+            saved = dialog.ShowDialog();
+        }
+        finally
+        {
+            _openSettings = null;
+        }
+
+        if (saved != true) return;
 
         // Dictée désactivée, autre modèle ou autre dossier : le modèle chargé quitte
         // la mémoire du GPU.
@@ -180,7 +204,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         var menu = new Forms.ContextMenuStrip();
 
         // Masqué tant qu'aucune version plus récente n'a été trouvée.
-        _updateItem = new Forms.ToolStripMenuItem(string.Empty, null, (_, _) => OpenUpdatePage()) { Visible = false };
+        _updateItem = new Forms.ToolStripMenuItem(string.Empty, null, (_, _) => ShowUpdateInSettings()) { Visible = false };
         _updateSeparator = new Forms.ToolStripSeparator { Visible = false };
         menu.Items.Add(_updateItem);
         menu.Items.Add(_updateSeparator);
@@ -208,7 +232,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         icon.DoubleClick += (_, _) => ShowMainWindow();
         icon.BalloonTipClicked += (_, _) =>
         {
-            if (_balloonShowsUpdate) OpenUpdatePage();
+            if (_balloonShowsUpdate) ShowUpdateInSettings();
         };
         return icon;
     }
@@ -220,7 +244,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         if (_quitItem is not null) _quitItem.Text = Loc.Text("Tray.Quit");
         if (_updateItem is not null && _availableUpdate is not null)
         {
-            _updateItem.Text = Loc.Format("Tray.DownloadUpdate", _availableUpdate.Version);
+            _updateItem.Text = Loc.Format("Tray.InstallUpdate", _availableUpdate.Version);
         }
     }
 
@@ -236,6 +260,10 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         };
 
         await Task.Delay(UpdateCheckDelay);
+
+        // Exe d'une mise à jour précédente, laissé dans le dossier temporaire : il ne
+        // pouvait pas s'effacer pendant qu'il installait cette version.
+        UpdateInstaller.CleanUp();
 
         while (!_isExiting)
         {
@@ -276,21 +304,12 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         }
     }
 
-    // Page de la release : notes de version et exe, qui met à jour la copie
-    // installée quand on le lance.
-    private void OpenUpdatePage()
+    // La mise à jour s'installe depuis Settings > About, qui montre la progression
+    // du téléchargement et les éventuelles erreurs.
+    private void ShowUpdateInSettings()
     {
-        if (_availableUpdate is null) return;
-
-        try
-        {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(_availableUpdate.PageUrl) { UseShellExecute = true });
-        }
-        catch (Exception ex)
-        {
-            StatusTextBlock.Text = Loc.Format("Status.UpdatePageFailed", ex.Message);
-            ShowMainWindow();
-        }
+        ShowMainWindow();
+        OpenSettings(dialog => dialog.ShowAboutTab());
     }
 
     private static System.Drawing.Icon LoadTrayIcon()

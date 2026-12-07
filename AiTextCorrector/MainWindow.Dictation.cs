@@ -86,7 +86,7 @@ public partial class MainWindow
         if (!VoiceEngineStore.IsReady(voice.ModelFolder, WhisperModelCatalog.Find(voice.Model)))
         {
             StatusTextBlock.Text = Loc.Text("Status.VoiceNotInstalled");
-            OpenSettings(voiceTab: true);
+            OpenSettings(dialog => dialog.ShowVoiceTab());
             return;
         }
 
