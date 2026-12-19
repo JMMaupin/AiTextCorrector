@@ -12,7 +12,7 @@ Their copyright notices are reproduced below, as that license requires.
 | `System.ClientModel`, `System.Memory.Data` | 1.4.2, 6.0.1 | Copyright (c) 2015 Microsoft | <https://github.com/Azure/azure-sdk-for-net> |
 | `Microsoft.Extensions.AI.Abstractions` | 10.5.1 | Copyright (c) .NET Foundation. All rights reserved. | <https://github.com/dotnet/extensions> |
 | Whisper.net (`Whisper.net`) | 1.9.1 | Copyright (c) 2024 sandrohanea | <https://github.com/sandrohanea/whisper.net> |
-| NAudio (`NAudio.Core`, `NAudio.WinMM`) | 2.2.1 | Copyright (c) 2023 Mark Heath | <https://github.com/naudio/NAudio> |
+| NAudio (`NAudio.Core`, `NAudio.WinMM`, `NAudio.Wasapi`) | 2.2.1 | Copyright (c) 2023 Mark Heath | <https://github.com/naudio/NAudio> |
 | `Microsoft.Extensions.DependencyInjection.Abstractions`, `Microsoft.Extensions.Logging.Abstractions`, `System.IO.Pipelines`, `System.Net.ServerSentEvents`, `System.Text.Encodings.Web`, `System.Text.Json` | 8.0.x / 10.0.x | Copyright (c) .NET Foundation and Contributors | <https://github.com/dotnet/runtime> |
 
 The dictation feature also downloads, at the user's request and outside the executable, the

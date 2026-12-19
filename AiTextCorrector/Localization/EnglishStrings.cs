@@ -57,6 +57,7 @@ internal static class EnglishStrings
         { "Main.AddLanguageTooltip", "Add a language" },
         { "Main.RemoveLanguageTooltip", "Remove the selected language from the list" },
         { "Main.DictateTooltip", "Dictate: click, speak, then click again to insert the text at the cursor. Speech recognition runs on this computer." },
+        { "Main.AudioLevelTooltip", "Microphone level: the bar moves as soon as the microphone hears you." },
 
         // Barre d'état de la fenêtre principale.
         { "Status.Ready", "Ready" },
@@ -86,6 +87,9 @@ internal static class EnglishStrings
         { "Status.LanguageAdded", "{0} added to the list." },
         { "Status.LanguageAddedNotSaved", "{0} added, but it will not be kept after a restart." },
         { "Status.LanguageAlreadyListed", "{0} is already in the list." },
+        { "Main.RemoveLanguageConfirm", "Remove {0} from the translation languages?" },
+        { "Main.RemoveLanguageConfirmTitle", "Remove a language" },
+        { "Main.RemoveLanguageConfirmButton", "Remove" },
         { "Status.LanguageRemoved", "{0} removed from the list." },
         { "Status.LanguageRemovedNotSaved", "{0} removed, but it will be back after a restart." },
         { "Status.ClipboardLoaded", "Text loaded from the clipboard." },
@@ -109,6 +113,12 @@ internal static class EnglishStrings
         { "Status.NoSpeech", "No speech detected." },
         { "Status.DictationFailed", "Dictation failed: {0}" },
         { "Status.DictationCancelled", "Dictation cancelled." },
+        { "Dictation.LiveListening", "Speak: your words appear here as you go." },
+        { "Dictation.LiveLoading", "Loading the voice model… Keep speaking: nothing is lost, your words will appear in a moment." },
+        { "Dictation.NoSound", "The microphone hears nothing. Check that it is not muted and that it is the default input device in the Windows sound settings." },
+        { "Dictation.NoSoundNamed", "The microphone \"{0}\" hears nothing. Check that it is not muted, or choose another default input device in the Windows sound settings." },
+        { "Dictation.NoAudioData", "The microphone has stopped sending sound. Check that it is still plugged in." },
+        { "Dictation.Finalizing", "Transcribing the whole recording to insert it…" },
         { "Status.VoiceModelLoaded", "Voice model loaded in {1} s ({0})." },
         { "Status.VoiceModelUnloaded", "Voice model unloaded: its memory is free again." },
 

@@ -189,6 +189,17 @@ you speak, then how long the transcription took and whether it ran on the GPU or
 the window or opening the settings while listening cancels the dictation. A recording stops by
 itself after 10 minutes.
 
+While you speak, a panel under the source box shows:
+
+- **the microphone level**, which moves as soon as the microphone hears you. If it hears nothing
+  for 3 seconds (muted, or another input device chosen in Windows), or stops sending sound
+  (unplugged), the panel says so right away, instead of you finding out after a long paragraph;
+- **the words recognized so far**, updated about every second: settled sentences in normal text,
+  the sentence in progress greyed out, as it may still change. This is only a preview: when you
+  stop, the whole recording is transcribed in one pass, as before, and that text is inserted. Each
+  preview pass only handles the last few seconds, so it stays quick (about 0.2 s on a graphics
+  card); on a computer without one, passes are spaced out so as not to keep the processor busy.
+
 ![Dictation inserted](docs/images/dictation-inserted.png)
 
 The words listed in [Settings > Voice](#voice) for the spoken language are removed from every

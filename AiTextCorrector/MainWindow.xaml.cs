@@ -835,9 +835,24 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         LanguageComboBox.Visibility = Visibility.Visible;
     }
 
-    private void RemoveLanguageButton_Click(object sender, RoutedEventArgs e)
+    // Gestionnaire async void : une exception non rattrapée terminerait le processus.
+    private async void RemoveLanguageButton_Click(object sender, RoutedEventArgs e)
     {
         if (LanguageComboBox.SelectedItem is not string selected || _config.TranslationLanguages.Count <= 1) return;
+
+        // Confirmation : la corbeille est voisine de la liste, un clic de travers suffit.
+        bool confirmed;
+        try
+        {
+            confirmed = await ConfirmRemoveLanguageAsync(selected);
+        }
+        catch (Exception ex)
+        {
+            StatusTextBlock.Text = ex.Message;
+            return;
+        }
+
+        if (!confirmed || !_config.TranslationLanguages.Contains(selected, StringComparer.OrdinalIgnoreCase)) return;
 
         var index = LanguageComboBox.SelectedIndex;
         _config.TranslationLanguages.RemoveAll(l => string.Equals(l, selected, StringComparison.OrdinalIgnoreCase));
@@ -847,6 +862,23 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         StatusTextBlock.Text = Loc.Format(_configService.Save(_config) ? "Status.LanguageRemoved" : "Status.LanguageRemovedNotSaved",
             selected);
         UpdateRemoveLanguageButton();
+    }
+
+    private async Task<bool> ConfirmRemoveLanguageAsync(string language)
+    {
+        var dialog = new Wpf.Ui.Controls.MessageBox
+        {
+            Owner = this,
+            // La fenêtre principale reste au premier plan : la question doit passer devant.
+            Topmost = Topmost,
+            Title = Loc.Text("Main.RemoveLanguageConfirmTitle"),
+            Content = Loc.Format("Main.RemoveLanguageConfirm", language),
+            PrimaryButtonText = Loc.Text("Main.RemoveLanguageConfirmButton"),
+            PrimaryButtonAppearance = Wpf.Ui.Controls.ControlAppearance.Danger,
+            CloseButtonText = Loc.Text("Settings.Cancel"),
+        };
+
+        return await dialog.ShowDialogAsync() == Wpf.Ui.Controls.MessageBoxResult.Primary;
     }
 
     // La dernière langue ne peut pas être supprimée : la traduction n'aurait plus de cible.

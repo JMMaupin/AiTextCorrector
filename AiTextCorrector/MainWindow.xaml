@@ -83,6 +83,30 @@
                                        ToolTip="{loc:Text Main.ExplainedCorrectionTooltip}"
                                        Click="ExplainedCorrectionButton_Click"/>
                         </WrapPanel>
+                        <!-- Pendant l'écoute seulement : niveau du micro, pour voir tout de
+                             suite qu'il capte, et texte reconnu au fil de la parole
+                             (MainWindow.Dictation). -->
+                        <Border Name="LiveDictationPanel" DockPanel.Dock="Bottom" Visibility="Collapsed"
+                                Margin="0,8,0,0" Padding="10,8" CornerRadius="4" BorderThickness="1"
+                                Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
+                                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                            <DockPanel>
+                                <DockPanel DockPanel.Dock="Top">
+                                    <ui:SymbolIcon Name="LiveMicIcon" Symbol="Mic24" FontSize="18" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                                    <!-- Périphérique d'entrée par défaut de Windows, celui qui est enregistré. -->
+                                    <TextBlock Name="MicrophoneNameText" DockPanel.Dock="Left" MaxWidth="220" Margin="8,0,0,0"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                    <ProgressBar Name="AudioLevelBar" Minimum="0" Maximum="1" Value="0" Height="6"
+                                                 VerticalAlignment="Center" Margin="10,0,0,0"
+                                                 ToolTip="{loc:Text Main.AudioLevelTooltip}"/>
+                                </DockPanel>
+                                <ScrollViewer Name="LiveTextScroll" MaxHeight="110" Margin="0,6,0,0"
+                                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <TextBlock Name="LiveTextBlock" TextWrapping="Wrap" FontSize="14"/>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Border>
                         <!-- La vue annotée prend la place de la zone de saisie le temps de la
                              lecture ; un clic dedans revient à l'édition. -->
                         <Grid>

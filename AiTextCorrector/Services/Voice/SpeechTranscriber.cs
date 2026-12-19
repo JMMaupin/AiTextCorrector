@@ -21,6 +21,9 @@ public sealed class ModelStateEventArgs(bool loaded, string backend, TimeSpan el
     public TimeSpan Elapsed { get; } = elapsed;
 }
 
+/// <summary>Segment reconnu par l'aperçu en direct ; <see cref="End"/> part du début des échantillons.</summary>
+public readonly record struct PreviewSegment(string Text, TimeSpan End, string? Language);
+
 /// <summary>
 /// Transcription locale avec Whisper, et cycle de vie du modèle en mémoire du GPU.
 ///
@@ -93,12 +96,7 @@ public sealed class SpeechTranscriber : IDisposable
 
             var factory = await Task.Run(() => EnsureLoaded(config), ct);
 
-            var builder = factory.CreateBuilder();
-            builder = string.Equals(config.Language, "auto", StringComparison.OrdinalIgnoreCase)
-                ? builder.WithLanguageDetection()
-                : builder.WithLanguage(config.Language);
-
-            await using var processor = builder.Build();
+            await using var processor = BuildProcessor(factory, config);
             var text = new StringBuilder();
             var language = config.Language;
             await foreach (var segment in processor.ProcessAsync(samples, ct))
@@ -125,6 +123,53 @@ public sealed class SpeechTranscriber : IDisposable
             _gate.Release();
             ScheduleUnload(config);
         }
+    }
+
+    /// <summary>
+    /// Aperçu pendant l'enregistrement : segments reconnus dans ces échantillons, ou
+    /// null si le modèle n'est pas encore chargé (le chargement, lancé par
+    /// <see cref="Preload"/>, n'est pas attendu : l'aperçu reprendra au passage suivant).
+    /// Ne lance pas le compte à rebours de libération : la dictée n'est pas finie.
+    /// </summary>
+    public async Task<IReadOnlyList<PreviewSegment>?> PreviewAsync(float[] samples, VoiceConfig config, CancellationToken ct)
+    {
+        if (!IsLoaded || !await _gate.WaitAsync(0, ct)) return null;
+        try
+        {
+            // Modèle libéré ou changé entre-temps : pas de chargement pour un aperçu.
+            if (_factory is not { } factory ||
+                !string.Equals(_loadedModelPath, CurrentModelPath(config), StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            var segments = new List<PreviewSegment>();
+            if (IsSilent(samples)) return segments;
+
+            await using var processor = BuildProcessor(factory, config);
+            await foreach (var segment in processor.ProcessAsync(samples, ct))
+            {
+                if (!IsKnownHallucination(segment.Text))
+                {
+                    segments.Add(new PreviewSegment(segment.Text.Trim(), segment.End, segment.Language));
+                }
+            }
+
+            return segments;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private static WhisperProcessor BuildProcessor(WhisperFactory factory, VoiceConfig config)
+    {
+        var builder = factory.CreateBuilder();
+        builder = string.Equals(config.Language, "auto", StringComparison.OrdinalIgnoreCase)
+            ? builder.WithLanguageDetection()
+            : builder.WithLanguage(config.Language);
+        return builder.Build();
     }
 
     /// <summary>
@@ -252,7 +297,7 @@ public sealed class SpeechTranscriber : IDisposable
     /// Vrai si aucune tranche de 30 ms ne dépasse -40 dBFS : micro coupé ou silence.
     /// Whisper ne renvoie pas rien sur un silence, il invente une phrase (voir plus bas).
     /// </summary>
-    private static bool IsSilent(float[] samples)
+    public static bool IsSilent(float[] samples)
     {
         const int window = AudioRecorder.SampleRate * 30 / 1000;
         const double threshold = 0.01;
